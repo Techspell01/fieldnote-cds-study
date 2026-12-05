@@ -1,0 +1,197 @@
+[
+  {
+    "topic": "Vocabulary",
+    "subject": "English",
+    "time": "12 min",
+    "intro": "Build a reliable method for meaning, usage, and idiom questions.",
+    "points": [
+      "Read the full sentence before choosing a synonym; context can change the likely meaning.",
+      "Learn words in pairs: the target word, a close synonym, and a useful antonym.",
+      "For idioms, learn the whole phrase with one example rather than translating each word.",
+      "When uncertain, remove options with the wrong tone or grammatical form first."
+    ],
+    "example": "Abate means to become less intense. In “the storm began to abate,” the closest option is “diminish.”",
+    "practice": "e1"
+  },
+  {
+    "topic": "Grammar",
+    "subject": "English",
+    "time": "15 min",
+    "intro": "Use a quick check for agreement, tense, modifiers, and common prepositions.",
+    "points": [
+      "Find the main subject before choosing a verb; phrases between the subject and verb can distract.",
+      "Treat “neither” and “each” as singular in standard exam constructions.",
+      "Memorize adjective-preposition pairs such as senior to, prefer to, and capable of.",
+      "Read the completed sentence aloud to catch agreement and meaning errors."
+    ],
+    "example": "Neither of the two candidates has submitted the form. The subject “neither” is singular.",
+    "practice": "e3"
+  },
+  {
+    "topic": "Sentence completion",
+    "subject": "English",
+    "time": "10 min",
+    "intro": "Use grammar and meaning together to complete a sentence.",
+    "points": [
+      "Check what type of word is missing: noun, verb, adjective, or adverb.",
+      "Use nearby clues to determine positive or negative meaning.",
+      "Try each option in the full sentence and eliminate combinations that sound unnatural."
+    ],
+    "example": "“The cadets completed the exercise diligently” works because the adverb describes how they completed it.",
+    "practice": "e5"
+  },
+  {
+    "topic": "Comprehension",
+    "subject": "English",
+    "time": "12 min",
+    "intro": "Separate what the passage says from what an option merely suggests.",
+    "points": [
+      "Read the question first so you know what evidence to look for.",
+      "For a main-idea question, cover the options and summarize the passage in one sentence.",
+      "For inference, choose the smallest conclusion directly supported by the text.",
+      "Avoid options that add a cause or detail the passage never gives."
+    ],
+    "example": "If a passage links regular mistake reviews to improvement, choose that stated link rather than an unsupported explanation.",
+    "practice": "e6"
+  },
+  {
+    "topic": "Indian polity",
+    "subject": "General Knowledge",
+    "time": "18 min",
+    "intro": "Organize constitutional facts around the structure, rights, and remedies.",
+    "points": [
+      "Learn the broad sequence: Preamble, Fundamental Rights, Directive Principles, Union institutions.",
+      "Remember Article 32 as the right to move the Supreme Court to enforce Fundamental Rights.",
+      "Distinguish Fundamental Rights from Directive Principles: their constitutional roles are different.",
+      "Use short spaced-recall sessions to retain article numbers and parts."
+    ],
+    "example": "Article 32 is the constitutional remedy for enforcement of Fundamental Rights; Directive Principles are in Part IV.",
+    "practice": "g1"
+  },
+  {
+    "topic": "Indian history",
+    "subject": "General Knowledge",
+    "time": "15 min",
+    "intro": "Study Indian history through chronology, leaders, ideas, and cause and effect.",
+    "points": [
+      "Place key developments from ancient, medieval, and modern India on a timeline.",
+      "Connect movements and reforms to their leaders, aims, and outcomes.",
+      "Compare events that share similar names or objectives so dates stay distinct.",
+      "After review, practise recall in both directions: event to date and date to event."
+    ],
+    "example": "The Salt March in 1930 challenged the British salt laws and helped launch the Civil Disobedience Movement.",
+    "practice": "g3"
+  },
+  {
+    "topic": "Indian geography",
+    "subject": "General Knowledge",
+    "time": "15 min",
+    "intro": "Combine map practice with physical processes and regional examples.",
+    "points": [
+      "Locate major ranges, rivers, plateaus, and passes on a blank map.",
+      "For landforms, connect the visible feature to the process that formed it.",
+      "Keep India-specific facts alongside a simple map or diagram.",
+      "Review one small region at a time instead of memorizing a long list."
+    ],
+    "example": "The Deccan Traps are basaltic lava formations associated with ancient volcanic activity.",
+    "practice": "g4"
+  },
+  {
+    "topic": "General science",
+    "subject": "General Knowledge",
+    "time": "14 min",
+    "intro": "Revise core concepts with a cause, process, and application for each.",
+    "points": [
+      "Learn what a process does before memorizing a definition.",
+      "Use simple input-output chains for biology and physics concepts.",
+      "Connect a fact to a familiar example, then test it with a question.",
+      "Separate stable science concepts from current-affairs material that needs updating."
+    ],
+    "example": "The skin produces vitamin D when exposed to UVB in sunlight; diet can also contribute to vitamin D intake.",
+    "practice": "g5"
+  },
+  {
+    "topic": "Arithmetic",
+    "subject": "Mathematics",
+    "time": "16 min",
+    "intro": "Turn percentages and basic calculations into short, repeatable steps.",
+    "points": [
+      "Translate a percentage into a fraction or decimal before calculating.",
+      "Check whether the answer should be larger or smaller than the original value.",
+      "Estimate the result to catch arithmetic slips.",
+      "Write units at each step when a question combines quantities."
+    ],
+    "example": "20% of 450 is 0.2 × 450 = 90.",
+    "practice": "m1"
+  },
+  {
+    "topic": "Ratio and proportion",
+    "subject": "Mathematics",
+    "time": "15 min",
+    "intro": "Use total parts to divide quantities accurately and efficiently.",
+    "points": [
+      "Add the ratio terms to find the number of total parts.",
+      "Divide the given quantity by total parts to find one part.",
+      "Multiply one part by the required ratio term.",
+      "Keep the ratio order tied to the wording of the question."
+    ],
+    "example": "For 3:5 and total 64, one part is 64 ÷ 8 = 8; the larger share is 5 × 8 = 40.",
+    "practice": "m2"
+  },
+  {
+    "topic": "Profit and loss",
+    "subject": "Mathematics",
+    "time": "14 min",
+    "intro": "Keep cost price as the base when calculating a profit or loss percentage.",
+    "points": [
+      "Profit = selling price − cost price; loss = cost price − selling price.",
+      "Profit percentage is profit divided by cost price, then multiplied by 100.",
+      "Check whether the result is plausible compared with the original cost.",
+      "Practise reverse questions after mastering direct calculations."
+    ],
+    "example": "A ₹120 profit on an ₹800 cost is 120 ÷ 800 × 100 = 15%.",
+    "practice": "m3"
+  },
+  {
+    "topic": "Time and work",
+    "subject": "Mathematics",
+    "time": "17 min",
+    "intro": "Express each person’s work as a fraction completed per unit of time.",
+    "points": [
+      "If a person finishes in n days, their one-day work rate is 1/n.",
+      "Add work rates for people working together.",
+      "Invert the combined rate to get the total time.",
+      "Check that the team time is shorter than either person's individual time."
+    ],
+    "example": "Rates 1/12 and 1/6 add to 1/4 of the task per day, so total time is 4 days.",
+    "practice": "m4"
+  },
+  {
+    "topic": "Simple interest",
+    "subject": "Mathematics",
+    "time": "13 min",
+    "intro": "Track principal, annual rate, and time in consistent units.",
+    "points": [
+      "Use SI = P × R × T ÷ 100 when the rate is a percentage per year.",
+      "Convert months to a fraction of a year before substituting.",
+      "Simple interest is calculated on the original principal throughout.",
+      "Label rupees and years in your working."
+    ],
+    "example": "₹2,000 × 5 × 3 ÷ 100 = ₹300 simple interest.",
+    "practice": "m5"
+  },
+  {
+    "topic": "Speed, time and distance",
+    "subject": "Mathematics",
+    "time": "16 min",
+    "intro": "Convert units before applying distance = speed × time.",
+    "points": [
+      "Use distance = speed × time and rearrange for the unknown.",
+      "Convert km/h to m/s by multiplying by 5/18.",
+      "For a train passing a pole, distance is the train's own length.",
+      "For two moving objects, use relative speed when appropriate."
+    ],
+    "example": "54 km/h = 15 m/s. A 180 m train takes 180 ÷ 15 = 12 seconds to pass a pole.",
+    "practice": "m6"
+  }
+]

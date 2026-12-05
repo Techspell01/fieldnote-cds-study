@@ -1,0 +1,12 @@
+import {readFile,writeFile} from 'node:fs/promises';
+let s=await readFile('server.mjs','utf8');
+s=s.replace('CREATE INDEX IF NOT EXISTS idx_attempts_user_date ON attempts(user_id, created_at);','CREATE TABLE IF NOT EXISTS question_exposures (\n  user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,\n  question_id TEXT NOT NULL REFERENCES questions(id),\n  first_seen_at TEXT NOT NULL,\n  PRIMARY KEY(user_id, question_id)\n);\nCREATE INDEX IF NOT EXISTS idx_attempts_user_date ON attempts(user_id, created_at);');
+s=s.replace('const seen = new Set(db.prepare("SELECT DISTINCT r.question_id FROM responses r JOIN attempts a ON a.id=r.attempt_id WHERE a.user_id=?").all(user.id).map((row) => row.question_id));','const seen = new Set(db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").all(user.id).map((row) => row.question_id));');
+s=s.replace('const questions = fresh.slice(0,count);\n    return send(res,200,{questions:questions.map(questionPublic),target,requested:count,available:rows.length,unseen:fresh.length});','const questions = fresh.slice(0,count);\n    const exposedAt = new Date().toISOString();\n    const markExposed = db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)");\n    for (const question of questions) markExposed.run(user.id,question.id,exposedAt);\n    return send(res,200,{questions:questions.map(questionPublic),target,requested:count,available:rows.length,unseen:fresh.length});');
+await writeFile('server.mjs',s,'utf8');
+let a=await readFile('public/app.js','utf8');
+a=a.replace('<span>\'+escapeHtml(lesson.time)+\'</span></div><div class="mini-progress">','<span>\'+escapeHtml((lesson.questionCount||0)+" total · 40 per set")+\'</span></div><div class="mini-progress">');
+a=a.replace('Short notes, worked examples, and a quick practice set for each study area.','Short notes, worked examples, and up to 40 new questions per practice session for each study area.');
+a=a.replace('<span class="signal">\'+escapeHtml(l.time)+\'</span></div><h3>','<span class="signal">\'+escapeHtml((l.questionCount||0)+" questions")+\'</span></div><h3>');
+a=a.replace('escapeHtml(topicPriority(l.topic,l.subject))+\'</div><button class="button button-black" data-action="open-lesson"','escapeHtml(topicPriority(l.topic,l.subject))+\' · \'+escapeHtml((l.questionCount||0)+" questions in bank; 40 per set")+\'</div><button class="button button-black" data-action="open-lesson"');
+await writeFile('public/app.js',a,'utf8');

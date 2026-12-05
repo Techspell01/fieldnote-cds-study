@@ -1,0 +1,8 @@
+import {readFile,writeFile} from 'node:fs/promises';
+const p='scripts/build-expanded-bank.mjs';let s=await readFile(p,'utf8');
+s=s.replace("['The cadets were asked to fall ___ in two rows.',['on','up','over','through'],1,'“Fall up” means form a line or group.'],","['The cadets were asked to fall ___ in two rows.',['on','in','over','through'],1,'“Fall in” is the command to form a line or group.'],");
+s=s.replace("['The committee ___ divided in its opinion.',['is','are','has','was'],1,'A committee whose members disagree can take a plural verb in British usage.'],","['The committee members ___ divided in their opinions.',['is','are','has','was'],1,'The plural subject “members” takes “are”.'],");
+s=s.replace("['The general ordered the bridge ___ immediately.',['to inspect','inspected','inspect','inspecting'],0,'“Order someone to do something” takes a to-infinitive.'],","['The general ordered the engineers ___ the bridge immediately.',['to inspect','inspected','inspect','inspecting'],0,'“Order someone to do something” takes a to-infinitive.'],");
+s=s.replace("'Why did '+x[0]+' '+x[1]+'?'","'What reason does the passage give for '+x[0]+'’s decision?'");
+s=s.replace("['Which Indian state is crossed by the equator?','None','The Equator does not pass through any part of India.'],","['Does the Equator pass through any part of India?','No','{{answer}}; India lies entirely north of the Equator.'],");
+await writeFile(p,s,'utf8');

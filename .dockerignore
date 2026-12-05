@@ -1,0 +1,9 @@
+.env
+data/
+node_modules/
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+*.zip
+.release-stage-*

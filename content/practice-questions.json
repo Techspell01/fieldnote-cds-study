@@ -1,0 +1,290 @@
+[
+  {
+    "id": "e1",
+    "subject": "English",
+    "topic": "Vocabulary",
+    "difficulty": "Core",
+    "q": "Choose the word closest in meaning to “abate”.",
+    "options": [
+      "Increase",
+      "Diminish",
+      "Delay",
+      "Announce"
+    ],
+    "answer": 1,
+    "explanation": "Abate means to become less intense or widespread. “Diminish” is the closest match.",
+    "concept": "Vocabulary in context"
+  },
+  {
+    "id": "e2",
+    "subject": "English",
+    "topic": "Vocabulary",
+    "difficulty": "Core",
+    "q": "Choose the phrase that means “to be in strong disagreement”.",
+    "options": [
+      "At a loss",
+      "At loggerheads",
+      "At random",
+      "At ease"
+    ],
+    "answer": 1,
+    "explanation": "To be at loggerheads is to be in a state of strong disagreement.",
+    "concept": "Idioms and phrases"
+  },
+  {
+    "id": "e3",
+    "subject": "English",
+    "topic": "Grammar",
+    "difficulty": "Core",
+    "q": "Neither of the two candidates ___ submitted the form.",
+    "options": [
+      "have",
+      "has",
+      "were",
+      "are"
+    ],
+    "answer": 1,
+    "explanation": "“Neither” is singular in this construction, so it takes the singular verb “has”.",
+    "concept": "Subject–verb agreement"
+  },
+  {
+    "id": "e4",
+    "subject": "English",
+    "topic": "Grammar",
+    "difficulty": "Core",
+    "q": "Choose the correct improvement: “She is senior than me.”",
+    "options": [
+      "senior to me",
+      "more senior than I",
+      "senior from me",
+      "No improvement"
+    ],
+    "answer": 0,
+    "explanation": "The adjective “senior” takes the preposition “to”, not “than”.",
+    "concept": "Prepositions after adjectives"
+  },
+  {
+    "id": "e5",
+    "subject": "English",
+    "topic": "Sentence completion",
+    "difficulty": "Core",
+    "q": "The cadets completed the exercise ___ despite the rain.",
+    "options": [
+      "reluctantly",
+      "diligently",
+      "rarely",
+      "briefly"
+    ],
+    "answer": 1,
+    "explanation": "“Diligently” means with steady care and effort, which best completes the sentence.",
+    "concept": "Word choice"
+  },
+  {
+    "id": "e6",
+    "subject": "English",
+    "topic": "Comprehension",
+    "difficulty": "Core",
+    "q": "A passage says a team improved after it began reviewing mistakes after every drill. What most directly helped the team improve?",
+    "options": [
+      "Longer breaks",
+      "Reviewing mistakes regularly",
+      "Changing the goal",
+      "Reducing the number of drills"
+    ],
+    "answer": 1,
+    "explanation": "The passage explicitly connects reviewing mistakes after each drill with the improvement.",
+    "concept": "Main idea and inference"
+  },
+  {
+    "id": "g1",
+    "subject": "General Knowledge",
+    "topic": "Indian polity",
+    "difficulty": "Core",
+    "q": "Which constitutional remedy allows a person to approach the Supreme Court to enforce Fundamental Rights?",
+    "options": [
+      "Article 14",
+      "Article 21",
+      "Article 32",
+      "Article 368"
+    ],
+    "answer": 2,
+    "explanation": "Article 32 provides the right to move the Supreme Court for enforcement of Fundamental Rights.",
+    "concept": "Constitutional remedies"
+  },
+  {
+    "id": "g2",
+    "subject": "General Knowledge",
+    "topic": "Indian polity",
+    "difficulty": "Core",
+    "q": "The Directive Principles of State Policy are found in which part of the Constitution of India?",
+    "options": [
+      "Part II",
+      "Part III",
+      "Part IV",
+      "Part V"
+    ],
+    "answer": 2,
+    "explanation": "Directive Principles of State Policy are set out in Part IV of the Constitution.",
+    "concept": "Constitution structure"
+  },
+  {
+    "id": "g3",
+    "subject": "General Knowledge",
+    "topic": "Indian history",
+    "difficulty": "Core",
+    "q": "The Salt March of 1930 was launched as part of which movement?",
+    "options": [
+      "Non-Cooperation Movement",
+      "Civil Disobedience Movement",
+      "Quit India Movement",
+      "Swadeshi Movement"
+    ],
+    "answer": 1,
+    "explanation": "The Salt March challenged the colonial salt laws and launched the Civil Disobedience Movement.",
+    "concept": "National movement"
+  },
+  {
+    "id": "g4",
+    "subject": "General Knowledge",
+    "topic": "Indian geography",
+    "difficulty": "Core",
+    "q": "The Deccan Trap is made mainly of which type of rock?",
+    "options": [
+      "Granite",
+      "Basalt",
+      "Limestone",
+      "Sandstone"
+    ],
+    "answer": 1,
+    "explanation": "The Deccan Traps are extensive basaltic lava formations created by ancient volcanic activity.",
+    "concept": "Physical geography"
+  },
+  {
+    "id": "g5",
+    "subject": "General Knowledge",
+    "topic": "General science",
+    "difficulty": "Core",
+    "q": "Which vitamin is produced in the skin when it is exposed to sunlight?",
+    "options": [
+      "Vitamin A",
+      "Vitamin C",
+      "Vitamin D",
+      "Vitamin K"
+    ],
+    "answer": 2,
+    "explanation": "Ultraviolet B exposure helps the skin synthesize vitamin D.",
+    "concept": "Human physiology"
+  },
+  {
+    "id": "g6",
+    "subject": "General Knowledge",
+    "topic": "General science",
+    "difficulty": "Core",
+    "q": "Which gas do green plants absorb from the atmosphere during photosynthesis?",
+    "options": [
+      "Oxygen",
+      "Nitrogen",
+      "Carbon dioxide",
+      "Hydrogen"
+    ],
+    "answer": 2,
+    "explanation": "Plants use carbon dioxide and water to produce sugars during photosynthesis, releasing oxygen.",
+    "concept": "Plant physiology"
+  },
+  {
+    "id": "m1",
+    "subject": "Mathematics",
+    "topic": "Arithmetic",
+    "difficulty": "Core",
+    "q": "What is 20% of 450?",
+    "options": [
+      "45",
+      "80",
+      "90",
+      "100"
+    ],
+    "answer": 2,
+    "explanation": "20% is one fifth. 450 ÷ 5 = 90.",
+    "concept": "Percentages"
+  },
+  {
+    "id": "m2",
+    "subject": "Mathematics",
+    "topic": "Ratio and proportion",
+    "difficulty": "Core",
+    "q": "A quantity of 64 is divided in the ratio 3:5. What is the larger part?",
+    "options": [
+      "24",
+      "32",
+      "40",
+      "48"
+    ],
+    "answer": 2,
+    "explanation": "There are 8 total parts. Each part is 64 ÷ 8 = 8, so the larger share is 5 × 8 = 40.",
+    "concept": "Dividing in a ratio"
+  },
+  {
+    "id": "m3",
+    "subject": "Mathematics",
+    "topic": "Profit and loss",
+    "difficulty": "Core",
+    "q": "An article costs ₹800 and is sold for ₹920. What is the profit percentage?",
+    "options": [
+      "12%",
+      "15%",
+      "18%",
+      "20%"
+    ],
+    "answer": 1,
+    "explanation": "Profit = ₹120. Profit percentage = 120 ÷ 800 × 100 = 15%.",
+    "concept": "Profit percentage"
+  },
+  {
+    "id": "m4",
+    "subject": "Mathematics",
+    "topic": "Time and work",
+    "difficulty": "Core",
+    "q": "A can finish a task in 12 days and B in 6 days. Working together at the same rates, how long will they take?",
+    "options": [
+      "3 days",
+      "4 days",
+      "6 days",
+      "9 days"
+    ],
+    "answer": 1,
+    "explanation": "Their combined daily rate is 1/12 + 1/6 = 1/4 of the work, so they finish in 4 days.",
+    "concept": "Combined work rates"
+  },
+  {
+    "id": "m5",
+    "subject": "Mathematics",
+    "topic": "Simple interest",
+    "difficulty": "Core",
+    "q": "Find the simple interest on ₹2,000 at 5% per year for 3 years.",
+    "options": [
+      "₹250",
+      "₹300",
+      "₹350",
+      "₹400"
+    ],
+    "answer": 1,
+    "explanation": "Simple interest = principal × rate × time ÷ 100 = 2,000 × 5 × 3 ÷ 100 = ₹300.",
+    "concept": "Simple interest"
+  },
+  {
+    "id": "m6",
+    "subject": "Mathematics",
+    "topic": "Speed, time and distance",
+    "difficulty": "Core",
+    "q": "A 180 m train travels at 54 km/h. How long does it take to pass a pole?",
+    "options": [
+      "10 seconds",
+      "12 seconds",
+      "15 seconds",
+      "18 seconds"
+    ],
+    "answer": 1,
+    "explanation": "54 km/h = 15 m/s. Time to pass the pole = 180 ÷ 15 = 12 seconds.",
+    "concept": "Unit conversion and speed"
+  }
+]

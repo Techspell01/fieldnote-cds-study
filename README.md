@@ -1,4 +1,4 @@
-# Fieldnote â€” CDS Study Companion
+# Fieldnote — CDS Study Companion
 
 A free, original-question study website for CDS aspirants. It includes a Node.js local server with SQLite, a Cloudflare Workers deployment with durable D1 storage, a dated Daily GK workflow, topic analysis, and a private owner analytics dashboard.
 
@@ -19,7 +19,7 @@ The app contains 2,800 original practice questions: 200 in each of 14 study topi
 - Sign-up and sign-in, with password hashes and HTTP-only sessions
 - IMA, INA, AFA, and OTA targets; Mathematics is hidden for OTA
 - Timed mixed and topic practice, plus dated Daily GK sessions
-- Server-side scoring: +1 correct, âˆ’1/3 incorrect, 0 unanswered
+- Server-side scoring: +1 correct, −1/3 incorrect, 0 unanswered
 - Answer explanations, original comprehension passages, progress history, and topic-level study recommendations
 - A 2027 topic outlook with cited public paper-analysis sources; it reports topic patterns, not exact predicted questions
 - Links to UPSC's own question papers and answer keys
@@ -79,4 +79,3 @@ The smoke check expects a separate server at `http://127.0.0.1:4174` and creates
 - [Independent CDS General Knowledge topic analysis](https://defencedirecteducation.com/2026/11/17/cds-gk-topic-wise-weightage/)
 
 Fieldnote is made by **harinand.as**. It is an independent preparation companion and is not affiliated with UPSC or the linked coaching providers.
-

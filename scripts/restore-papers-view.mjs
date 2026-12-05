@@ -1,0 +1,18 @@
+import {readFile,writeFile} from 'node:fs/promises';
+let app=await readFile('public/app.js','utf8');
+const fn=String.raw`async function renderPapers(){
+  setCrumb("Paper sources");await loadCommon();
+  const data=await api("/api/papers");
+  const sources=data.sources||[];
+  view.innerHTML='<div class="page-head"><div><div class="eyebrow">Official papers and independent references</div><h1>Study from trusted sources.</h1><p>Open the original paper, verify the answer key, then use Fieldnote’s topic practice to reinforce what you learned.</p></div><button class="button button-black" data-page="forecast">See 2027 topic outlook&nbsp; ↗</button></div>'+
+  '<div class="warning-panel"><strong>Previous-year question text is not copied into Fieldnote.</strong> Use the source links below to read official papers and coaching explanations on their own sites. In-app questions are original practice material.</div>'+
+  '<section class="panel"><div class="panel-heading"><div><div class="panel-title">Paper and analysis links</div><div class="panel-sub">External resources open in a new tab</div></div><span class="signal">'+sources.length+' sources</span></div><div class="source-cards">'+sources.map(function(s){return '<a class="source-card" href="'+escapeHtml(s.url)+'" target="_blank" rel="noopener noreferrer"><strong>'+escapeHtml(s.name)+'</strong><p>'+escapeHtml(s.description)+'</p><span>Open source&nbsp; ↗</span></a>'}).join("")+'</div></section>'+ 
+  '<div class="section-row"><h2>How to use the sources</h2></div><div class="columns"><article class="panel"><div class="panel-title">1. Attempt the official paper first</div><p style="font-size:9px;color:#666;line-height:1.7">Choose the correct year, subject, and test-booklet series. Follow the time limit shown in the official notice and record uncertain questions for review.</p></article><article class="panel"><div class="panel-title">2. Check the official key</div><p style="font-size:9px;color:#666;line-height:1.7">Match the answer key to the same booklet series. Coaching explanations can help with reasoning, but independently derived answers should be checked against an official key where available.</p></article></div>'+ 
+  '<div class="footer-note">Use the 2027 outlook as a revision guide. Topic-weightage analyses are independent estimates; UPSC does not publish official topic-wise predictions.</div>';
+}
+`;
+if(app.includes('async function renderPapers(){'))throw Error('renderPapers already exists');
+const at=app.indexOf('function renderQuiz(){');if(at<0)throw Error('renderQuiz insertion point missing');app=app.slice(0,at)+fn+'\n'+app.slice(at);await writeFile('public/app.js',app,'utf8');
+let server=await readFile('server.mjs','utf8');
+server=server.replace('{name:"UPSC previous question papers",url:"https://www.upsc.gov.in/exam-documents/question-papers/",description:"Official CDS and other examination papers. Open on UPSC; Fieldnote does not republish paper text without permission."},','{name:"UPSC previous question papers",url:"https://www.upsc.gov.in/exam-documents/question-papers/",description:"Official CDS and other examination papers. Open on UPSC; Fieldnote does not republish paper text without permission."},\n      {name:"UPSC CDS I 2027 notification",url:"https://upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf",description:"Official scheme, academy-specific papers, syllabus, and exam information for CDS I 2027."},');
+await writeFile('server.mjs',server,'utf8');

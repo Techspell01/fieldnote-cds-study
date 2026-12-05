@@ -1,0 +1,24 @@
+{
+  "name": "fieldnote-cds-study",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": {
+    "node": ">=24.15.0"
+  },
+  "devDependencies": {
+    "wrangler": "^4.0.0"
+  },
+  "scripts": {
+    "start": "node --env-file-if-exists=.env server.mjs",
+    "dev": "node --watch --env-file-if-exists=.env server.mjs",
+    "build:question-bank": "node scripts/build-expanded-bank.mjs && node scripts/build-advanced-bank.mjs",
+    "import:questions": "node --env-file-if-exists=.env scripts/import-questions.mjs",
+    "import:daily-gk": "node --env-file-if-exists=.env scripts/import-daily-gk.mjs",
+    "smoke:api": "node scripts/api-smoke.mjs",
+    "build:cloudflare-seed": "node scripts/build-cloudflare-seed.mjs",
+    "verify:cloudflare-seed": "node scripts/verify-cloudflare-seed.mjs",
+    "migrate:cloudflare": "wrangler d1 migrations apply fieldnote-cds --remote --config cloudflare/wrangler.jsonc",
+    "deploy:cloudflare": "wrangler deploy --config cloudflare/wrangler.jsonc"
+  }
+}
