@@ -11,7 +11,7 @@ const staticRoutes = {
   "/": "/index.html", "/index.html": "/index.html", "/app": "/app.html", "/app/": "/app.html",
   "/cds-topic-analysis": "/patterns.html", "/admin": "/admin.html", "/styles.css": "/styles.css",
   "/app.js": "/app.js", "/landing.css": "/landing.css", "/owner.js": "/owner.js",
-  "/visitor.js": "/visitor.js", "/site-preview.png": "/site-preview.png"
+  "/visitor.js": "/visitor.js", "/site-preview.png": "/site-preview.png", "/favicon.ico": "/favicon-32.png"
 };
 
 function reply(status, body, headers = {}) {

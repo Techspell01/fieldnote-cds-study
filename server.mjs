@@ -427,13 +427,13 @@ async function handle(req, res) {
     res.writeHead(200,{"Content-Type":"application/xml; charset=utf-8","Cache-Control":"public, max-age=3600"});
     return res.end("<?xml version=\"1.0\" encoding=\"UTF-8\"?><urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">" + locations + "</urlset>");
   }
-  const staticRoutes = {"/":"index.html","/index.html":"index.html","/app":"app.html","/app/":"app.html","/cds-topic-analysis":"patterns.html","/admin":"admin.html","/styles.css":"styles.css","/app.js":"app.js","/landing.css":"landing.css","/owner.js":"owner.js","/visitor.js":"visitor.js","/site-preview.png":"site-preview.png"};
+  const staticRoutes = {"/":"index.html","/index.html":"index.html","/app":"app.html","/app/":"app.html","/cds-topic-analysis":"patterns.html","/admin":"admin.html","/styles.css":"styles.css","/app.js":"app.js","/landing.css":"landing.css","/owner.js":"owner.js","/visitor.js":"visitor.js","/site-preview.png":"site-preview.png","/favicon.svg":"favicon.svg","/favicon-32.png":"favicon-32.png","/icon-192.png":"icon-192.png","/icon-512.png":"icon-512.png","/icon-maskable-512.png":"icon-maskable-512.png","/apple-touch-icon.png":"apple-touch-icon.png","/manifest.webmanifest":"manifest.webmanifest"};
   if (method === "GET" && Object.prototype.hasOwnProperty.call(staticRoutes,path)) {
     const fileName = staticRoutes[path];
     const filePath = resolve(ROOT, "public", fileName);
     let body = readFileSync(filePath);
     if (extname(filePath) === ".html") body = Buffer.from(body.toString("utf8").replaceAll("{{PUBLIC_BASE_URL}}",publicBaseUrl || ("http://127.0.0.1:" + PORT)));
-    const types = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".png":"image/png" };
+    const types = { ".html":"text/html; charset=utf-8", ".css":"text/css; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".png":"image/png", ".svg":"image/svg+xml", ".webmanifest":"application/manifest+json" };
     if (path === "/app" || path === "/app/" || path === "/admin") res.setHeader("X-Robots-Tag","noindex, nofollow");
     res.writeHead(200, { "Content-Type":types[extname(filePath)] || "application/octet-stream", "Cache-Control":"public, max-age=300" });
     return res.end(body);
