@@ -1,4 +1,7 @@
 import lessons from "../content/lessons.json" with { type: "json" };
+import exams from "../content/exams.json" with { type: "json" };
+
+const examById = new Map(exams.map((exam) => [exam.id, exam]));
 
 const SESSION_COOKIE = "fieldnote_session";
 const VISITOR_COOKIE = "fieldnote_visitor";
@@ -79,13 +82,31 @@ function validDate(value) {
 }
 function todayIndia() { return new Intl.DateTimeFormat("en-CA", { timeZone: "Asia/Kolkata" }).format(new Date()); }
 function targetValid(value) { return value === "IMA" || value === "OTA"; }
+function examValid(value) { return typeof value === "string" && examById.has(value); }
+function activeExamId(value, user) {
+  const examId = value || user.examId || "cds";
+  if (!examValid(examId)) throw Object.assign(new Error("Choose CDS, IB ACIO Grade II, or Indian Navy SSC Officers."), { status: 400 });
+  if (examId !== user.examId) throw Object.assign(new Error("Select this exam in your workspace before opening its content."), { status: 400 });
+  return examId;
+}
+function lessonCatalog(examId) {
+  const exam = examById.get(examId);
+  if (!exam) return [];
+  return lessons.map((item) => ({ ...item, subject: exam.commonSubjectMap[item.subject] || item.subject,
+    topic: examId !== "cds" && item.topic === "Modern history" ? "Indian history" : item.topic })).concat(exam.extraLessons || []);
+}
+function shuffle(rows) {
+  const out = rows.slice();
+  for (let i = out.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [out[i], out[j]] = [out[j], out[i]]; }
+  return out;
+}
 function chooseTarget(value, user) {
   const target = value || user.target;
   if (!targetValid(target)) throw Object.assign(new Error("Choose IMA / INA / AFA or OTA."), { status: 400 });
   return target;
 }
 function publicQuestion(row) {
-  return { id: row.id, subject: row.subject, topic: row.topic, concept: row.concept, passage: row.passage,
+  return { id: row.id, examId: row.exam_id, subject: row.subject, topic: row.topic, concept: row.concept, passage: row.passage,
     prompt: row.prompt, options: JSON.parse(row.options_json), difficulty: row.difficulty,
     sourceType: row.source_type, sourceName: row.source_name, sourceUrl: row.source_url,
     dailyDate: row.daily_date, paperYear: row.paper_year, paperSession: row.paper_session };
@@ -105,13 +126,13 @@ async function signedInUser(request, db) {
   const token = cookie(request, SESSION_COOKIE);
   if (!token) return null;
   const tokenHash = await digest(token);
-  const row = await db.prepare("SELECT s.expires_at,u.id,u.username,u.display_name,u.target FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?").bind(tokenHash).first();
+  const row = await db.prepare("SELECT s.expires_at,u.id,u.username,u.display_name,u.target,u.exam_id FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?").bind(tokenHash).first();
   if (!row) return null;
   if (row.expires_at < Date.now()) {
     await db.prepare("DELETE FROM sessions WHERE token_hash=?").bind(tokenHash).run();
     return null;
   }
-  return { id: row.id, username: row.username, displayName: row.display_name, target: row.target };
+  return { id: row.id, username: row.username, displayName: row.display_name, target: row.target, examId: row.exam_id };
 }
 function normalizeQuestion(q, dailyDate = null) {
   const types = ["original", "licensed", "official"], rights = ["author_created", "licensed", "permission_granted"];
@@ -133,9 +154,12 @@ function normalizeQuestion(q, dailyDate = null) {
   const paperYear = q.paperYear == null ? null : Number(q.paperYear);
   if (paperYear != null && (!Number.isInteger(paperYear) || paperYear < 1900 || paperYear > new Date().getFullYear() + 1)) throw new Error("Invalid paperYear.");
   if (q.sourceType === "official" && (paperYear == null || !q.paperSession)) throw new Error("Official paper questions require paperYear and paperSession metadata.");
+  const examId = q.examId == null ? "cds" : q.examId;
+  if (!examValid(examId)) throw new Error("Choose a valid examId for each question.");
   if (dailyDate !== null && !validDate(dailyDate)) throw new Error("Daily GK date must use YYYY-MM-DD.");
   if (dailyDate !== null && (q.subject !== "General Knowledge" || q.topic !== "Daily GK")) throw new Error("Daily GK questions must use subject General Knowledge and topic Daily GK.");
-  return { id: q.id.trim(), subject: q.subject.trim(), topic: q.topic.trim(),
+  if (dailyDate !== null && examId !== "cds") throw new Error("Daily GK questions belong to the CDS study bank.");
+  return { id: q.id.trim(), examId, subject: q.subject.trim(), topic: q.topic.trim(),
     concept: typeof q.concept === "string" ? q.concept.slice(0, 180) : q.topic.trim(),
     passage: typeof q.passage === "string" ? q.passage.trim().slice(0, 8000) : null,
     prompt: q.prompt.trim(), options: q.options, answerIndex: q.answerIndex, explanation: q.explanation.trim(),
@@ -146,13 +170,13 @@ function normalizeQuestion(q, dailyDate = null) {
     paperSeries: typeof q.paperSeries === "string" ? q.paperSeries.slice(0, 10) : null, dailyDate };
 }
 function saveQuestion(db, q) {
-  const sql = "INSERT INTO questions (id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,paper_year,paper_session,paper_series,daily_date,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET subject=excluded.subject,topic=excluded.topic,concept=excluded.concept,passage=excluded.passage,prompt=excluded.prompt,options_json=excluded.options_json,answer_index=excluded.answer_index,explanation=excluded.explanation,difficulty=excluded.difficulty,source_type=excluded.source_type,source_name=excluded.source_name,source_url=excluded.source_url,rights_status=excluded.rights_status,paper_year=excluded.paper_year,paper_session=excluded.paper_session,paper_series=excluded.paper_series,daily_date=COALESCE(excluded.daily_date,questions.daily_date),active=1";
-  return db.prepare(sql).bind(q.id, q.subject, q.topic, q.concept, q.passage, q.prompt, JSON.stringify(q.options),
+  const sql = "INSERT INTO questions (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,paper_year,paper_session,paper_series,daily_date,created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?) ON CONFLICT(id) DO UPDATE SET exam_id=excluded.exam_id,subject=excluded.subject,topic=excluded.topic,concept=excluded.concept,passage=excluded.passage,prompt=excluded.prompt,options_json=excluded.options_json,answer_index=excluded.answer_index,explanation=excluded.explanation,difficulty=excluded.difficulty,source_type=excluded.source_type,source_name=excluded.source_name,source_url=excluded.source_url,rights_status=excluded.rights_status,paper_year=excluded.paper_year,paper_session=excluded.paper_session,paper_series=excluded.paper_series,daily_date=COALESCE(excluded.daily_date,questions.daily_date),active=1";
+  return db.prepare(sql).bind(q.id, q.examId, q.subject, q.topic, q.concept, q.passage, q.prompt, JSON.stringify(q.options),
     q.answerIndex, q.explanation, q.difficulty, q.sourceType, q.sourceName, q.sourceUrl, q.rightsStatus,
     q.paperYear, q.paperSession, q.paperSeries, q.dailyDate, new Date().toISOString());
 }
-async function getPatterns(db) {
-  const rows = (await db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE active=1 AND paper_year IS NOT NULL AND paper_year<2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").all()).results || [];
+async function getPatterns(db, examId) {
+  const rows = (await db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE exam_id=? AND active=1 AND paper_year IS NOT NULL AND paper_year<2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").bind(examId).all()).results || [];
   const papers = new Map(), topics = new Map(), years = new Set();
   let latestYear = null;
   for (const row of rows) {
@@ -183,11 +207,11 @@ async function getPatterns(db) {
   const ready = subjectMaps.some((map) => map.size >= 6 && new Set(Array.from(map.values()).map((x) => x.year)).size >= 3);
   return { ready, papers: paperCount, years: years.size, latestYear, recentWindow: 5, topics: ranked };
 }
-async function getProgress(db, userId) {
-  const summary = await db.prepare("SELECT COUNT(*) AS sessions,COALESCE(SUM(total_questions),0) AS totalQuestions,COALESCE(SUM(correct_count),0) AS correct,COALESCE(SUM(wrong_count),0) AS wrong,COALESCE(SUM(unanswered_count),0) AS unanswered,COALESCE(AVG(score_percent),0) AS averageNet FROM attempts WHERE user_id=?").bind(userId).first();
-  const topics = (await db.prepare("SELECT q.topic,q.subject,COUNT(*) AS total,SUM(CASE WHEN r.selected_index IS NOT NULL THEN 1 ELSE 0 END) AS attempted,SUM(CASE WHEN r.is_correct=1 THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.selected_index IS NOT NULL AND r.is_correct=0 THEN 1 ELSE 0 END) AS wrong,SUM(r.mark) AS netMarks FROM responses r JOIN attempts a ON a.id=r.attempt_id JOIN questions q ON q.id=r.question_id WHERE a.user_id=? GROUP BY q.subject,q.topic").bind(userId).all()).results || [];
-  const recent = (await db.prepare("SELECT id,label,target,total_questions AS total,correct_count AS correct,wrong_count AS wrong,unanswered_count AS unanswered,score_percent AS scorePercent,created_at AS createdAt FROM attempts WHERE user_id=? ORDER BY created_at DESC LIMIT 8").bind(userId).all()).results || [];
-  const trend = (await db.prepare("SELECT score_percent AS scorePercent,created_at AS createdAt,label FROM attempts WHERE user_id=? ORDER BY created_at DESC LIMIT 7").bind(userId).all()).results || [];
+async function getProgress(db, userId, examId) {
+  const summary = await db.prepare("SELECT COUNT(*) AS sessions,COALESCE(SUM(total_questions),0) AS totalQuestions,COALESCE(SUM(correct_count),0) AS correct,COALESCE(SUM(wrong_count),0) AS wrong,COALESCE(SUM(unanswered_count),0) AS unanswered,COALESCE(AVG(score_percent),0) AS averageNet FROM attempts WHERE user_id=? AND exam_id=?").bind(userId,examId).first();
+  const topics = (await db.prepare("SELECT q.topic,q.subject,COUNT(*) AS total,SUM(CASE WHEN r.selected_index IS NOT NULL THEN 1 ELSE 0 END) AS attempted,SUM(CASE WHEN r.is_correct=1 THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.selected_index IS NOT NULL AND r.is_correct=0 THEN 1 ELSE 0 END) AS wrong,SUM(r.mark) AS netMarks FROM responses r JOIN attempts a ON a.id=r.attempt_id JOIN questions q ON q.id=r.question_id WHERE a.user_id=? AND a.exam_id=? AND q.exam_id=? GROUP BY q.subject,q.topic").bind(userId,examId,examId).all()).results || [];
+  const recent = (await db.prepare("SELECT id,label,target,total_questions AS total,correct_count AS correct,wrong_count AS wrong,unanswered_count AS unanswered,score_percent AS scorePercent,created_at AS createdAt FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 8").bind(userId,examId).all()).results || [];
+  const trend = (await db.prepare("SELECT score_percent AS scorePercent,created_at AS createdAt,label FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 7").bind(userId,examId).all()).results || [];
   const attempted = summary.correct + summary.wrong;
   return { summary: { sessions: summary.sessions, totalQuestions: summary.totalQuestions, correct: summary.correct,
     wrong: summary.wrong, unanswered: summary.unanswered, accuracy: attempted ? Math.round(summary.correct / attempted * 100) : null,
@@ -195,7 +219,7 @@ async function getProgress(db, userId) {
     topics: topics.map((t) => ({ topic: t.topic, subject: t.subject, total: t.total, attempted: t.attempted,
       correct: t.correct, wrong: t.wrong, accuracy: t.attempted ? Math.round(t.correct / t.attempted * 100) : null,
       netPercent: t.total ? Math.round(t.netMarks / t.total * 100) : 0 })),
-    recent, trend: trend.reverse(), patterns: await getPatterns(db) };
+     recent, trend: trend.reverse(), patterns: await getPatterns(db,examId) };
 }
 
 const papersList = [
@@ -261,7 +285,7 @@ async function api(request, env, url) {
     const id = crypto.randomUUID(), salt = randomHex(16), hash = await passwordHash(password, salt), token = randomToken();
     try {
       await db.batch([
-        db.prepare("INSERT INTO users(id,username,display_name,password_salt,password_hash,target,created_at) VALUES(?,?,?,?,?,'IMA',?)").bind(id, username, displayName, salt, hash, new Date().toISOString()),
+        db.prepare("INSERT INTO users(id,username,display_name,password_salt,password_hash,target,exam_id,created_at) VALUES(?,?,?,?,?,'IMA','cds',?)").bind(id, username, displayName, salt, hash, new Date().toISOString()),
         db.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await digest(token), id, Date.now() + SESSION_SECONDS * 1000, new Date().toISOString())
       ]);
     } catch (error) {
@@ -269,19 +293,19 @@ async function api(request, env, url) {
       throw error;
     }
     const headers = new Headers(); headers.append("Set-Cookie", setCookie(SESSION_COOKIE, token, SESSION_SECONDS, true, "Strict", url.protocol === "https:"));
-    return reply(201, { user: { id, username, displayName, target: "IMA" } }, headers);
+    return reply(201, { user: { id, username, displayName, target: "IMA", examId: "cds" } }, headers);
   }
   if (path === "/api/auth/login" && method === "POST") {
     if (rateLimited(request)) return fail(429, "Too many sign-in attempts. Try again in 15 minutes.");
     const body = await readJson(request), username = String(body.username || "").trim().toLowerCase();
     const password = String(body.password || "").slice(0, 128);
-    const row = await db.prepare("SELECT id,username,display_name,password_salt,password_hash,target FROM users WHERE username=?").bind(username).first();
+    const row = await db.prepare("SELECT id,username,display_name,password_salt,password_hash,target,exam_id FROM users WHERE username=?").bind(username).first();
     const hash = await passwordHash(password, row ? row.password_salt : "fieldnote-static-dummy-salt");
     if (!row || !safeEqual(hash, row.password_hash)) return fail(401, "Username or password is incorrect.");
     const token = randomToken();
     await db.prepare("INSERT INTO sessions(token_hash,user_id,expires_at,created_at) VALUES(?,?,?,?)").bind(await digest(token), row.id, Date.now() + SESSION_SECONDS * 1000, new Date().toISOString()).run();
     const headers = new Headers(); headers.append("Set-Cookie", setCookie(SESSION_COOKIE, token, SESSION_SECONDS, true, "Strict", url.protocol === "https:"));
-    return reply(200, { user: { id: row.id, username: row.username, displayName: row.display_name, target: row.target } }, headers);
+    return reply(200, { user: { id: row.id, username: row.username, displayName: row.display_name, target: row.target, examId: row.exam_id } }, headers);
   }
   if (path === "/api/auth/logout" && method === "POST") {
     const token = cookie(request, SESSION_COOKIE);
@@ -291,12 +315,18 @@ async function api(request, env, url) {
   }
 
   const user = await signedInUser(request, db);
+  if (path === "/api/exams" && method === "GET") {
+    if (!user) return fail(401, "Sign in to continue.");
+    return reply(200,{exams});
+  }
   if (path === "/api/me" && method === "GET") return user ? reply(200, { user }) : fail(401, "Sign in to continue.");
   if (path === "/api/me" && method === "PATCH") {
     if (!user) return fail(401, "Sign in to continue.");
-    const body = await readJson(request); if (!targetValid(body.target)) return fail(400, "Invalid target academy.");
-    await db.prepare("UPDATE users SET target=? WHERE id=?").bind(body.target, user.id).run();
-    return reply(200, { user: { ...user, target: body.target } });
+    const body = await readJson(request), target = body.target === undefined ? user.target : body.target, examId = body.examId === undefined ? user.examId : body.examId;
+    if (!targetValid(target)) return fail(400, "Invalid target academy.");
+    if (!examValid(examId)) return fail(400, "Invalid exam selection.");
+    await db.prepare("UPDATE users SET target=?,exam_id=? WHERE id=?").bind(target,examId,user.id).run();
+    return reply(200, { user: { ...user, target, examId } });
   }
   if (path === "/api/account" && method === "DELETE") {
     if (!user) return fail(401, "Sign in to continue.");
@@ -312,66 +342,87 @@ async function api(request, env, url) {
   }
   if (path === "/api/lessons" && method === "GET") {
     if (!user) return fail(401, "Sign in to continue.");
-    const visible = lessons.filter((item) => user.target !== "OTA" || item.subject !== "Mathematics");
-    const rows = (await db.prepare("SELECT subject,topic,COUNT(*) AS n FROM questions WHERE active=1 AND daily_date IS NULL GROUP BY subject,topic").all()).results || [];
+    const examId = activeExamId(url.searchParams.get("examId"),user), catalog = lessonCatalog(examId);
+    const visible = catalog.filter((item) => examId !== "cds" || user.target !== "OTA" || item.subject !== "Mathematics");
+    const rows = (await db.prepare("SELECT subject,topic,COUNT(*) AS n FROM questions WHERE exam_id=? AND active=1 AND daily_date IS NULL GROUP BY subject,topic").bind(examId).all()).results || [];
     const counts = new Map(rows.map((row) => [row.subject + "|" + row.topic, row.n]));
     return reply(200, { lessons: visible.map((item) => ({ ...item, questionCount: counts.get(item.subject + "|" + item.topic) || 0 })) });
   }
   if (path === "/api/daily-gk" && method === "GET") {
     if (!user) return fail(401, "Sign in to continue.");
-    const latest = await db.prepare("SELECT daily_date AS date,COUNT(*) AS questionCount FROM questions WHERE active=1 AND daily_date IS NOT NULL GROUP BY daily_date ORDER BY daily_date DESC LIMIT 1").first();
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    if (examId !== "cds") return reply(200,{date:null,questionCount:0,unseenCount:0,sources:[]});
+    const latest = await db.prepare("SELECT daily_date AS date,COUNT(*) AS questionCount FROM questions WHERE exam_id='cds' AND active=1 AND daily_date IS NOT NULL GROUP BY daily_date ORDER BY daily_date DESC LIMIT 1").first();
     if (!latest) return reply(200, { date: null, questionCount: 0, unseenCount: 0, sources: [] });
-    const sources = (await db.prepare("SELECT DISTINCT source_name AS name,source_url AS url FROM questions WHERE active=1 AND daily_date=? AND source_url IS NOT NULL ORDER BY source_name").bind(latest.date).all()).results || [];
-    const seen = await db.prepare("SELECT COUNT(*) AS n FROM question_exposures e JOIN questions q ON q.id=e.question_id WHERE e.user_id=? AND q.daily_date=?").bind(user.id, latest.date).first();
+    const sources = (await db.prepare("SELECT DISTINCT source_name AS name,source_url AS url FROM questions WHERE exam_id='cds' AND active=1 AND daily_date=? AND source_url IS NOT NULL ORDER BY source_name").bind(latest.date).all()).results || [];
+    const seen = await db.prepare("SELECT COUNT(*) AS n FROM question_exposures e JOIN questions q ON q.id=e.question_id WHERE e.user_id=? AND q.exam_id='cds' AND q.daily_date=?").bind(user.id, latest.date).first();
     return reply(200, { date: latest.date, questionCount: latest.questionCount, unseenCount: latest.questionCount - seen.n, sources });
   }
-  if (path === "/api/papers" && method === "GET") return user ? reply(200, { sources: papersList }) : fail(401, "Sign in to continue.");
-  if (path === "/api/progress" && method === "GET") return user ? reply(200, await getProgress(db, user.id)) : fail(401, "Sign in to continue.");
+  if (path === "/api/papers" && method === "GET") {
+    if (!user) return fail(401, "Sign in to continue.");
+    const examId = activeExamId(url.searchParams.get("examId"),user), exam = examById.get(examId);
+    return reply(200,{examId,sourceNote:exam.sourceNote,selectionNote:exam.selectionNote,sources:exam.sources});
+  }
+  if (path === "/api/progress" && method === "GET") {
+    if (!user) return fail(401, "Sign in to continue.");
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    return reply(200,await getProgress(db,user.id,examId));
+  }
   if (path === "/api/questions" && method === "GET") {
     if (!user) return fail(401, "Sign in to continue.");
+    const examId = activeExamId(url.searchParams.get("examId"),user), exam = examById.get(examId);
     const target = chooseTarget(url.searchParams.get("target"), user), subject = url.searchParams.get("subject");
     const topic = url.searchParams.get("topic"), dailyDate = url.searchParams.get("dailyDate"), requested = url.searchParams.get("count");
-    if (subject && !["English", "General Knowledge", "Mathematics"].includes(subject)) return fail(400, "Invalid subject.");
+    if (subject && !lessonCatalog(examId).some((lesson) => lesson.subject === subject)) return fail(400, "Invalid subject.");
     if (requested !== null && (!/^\d+$/.test(requested) || Number(requested) < 1 || Number(requested) > 100)) return fail(400, "Question count must be from 1 to 100.");
-    const clauses = ["active=1"], binds = [];
-    if (target === "OTA") clauses.push("subject<>'Mathematics'");
-    if (dailyDate !== null) { if (!validDate(dailyDate)) return fail(400, "Daily GK date must use YYYY-MM-DD."); clauses.push("daily_date=?"); binds.push(dailyDate); }
+    const clauses = ["active=1","exam_id=?"], binds = [examId];
+    if (examId === "cds" && target === "OTA") clauses.push("subject<>'Mathematics'");
+    if (dailyDate !== null) { if (!validDate(dailyDate)) return fail(400, "Daily GK date must use YYYY-MM-DD."); if (examId !== "cds") return fail(400,"Daily GK is available in the CDS workspace."); clauses.push("daily_date=?"); binds.push(dailyDate); }
     else clauses.push("daily_date IS NULL");
     if (subject) { clauses.push("subject=?"); binds.push(subject); }
     if (topic) { clauses.push("topic=?"); binds.push(topic); }
     const rows = (await db.prepare("SELECT * FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id").bind(...binds).all()).results || [];
-    if (requested === null) return reply(200, { questions: rows.map(publicQuestion), target });
+    if (requested === null) return reply(200, { questions: rows.map(publicQuestion), target, examId });
     const exposed = (await db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").bind(user.id).all()).results || [];
     const seen = new Set(exposed.map((row) => row.question_id)), fresh = rows.filter((row) => !seen.has(row.id));
     for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]]; }
-    const count = Number(requested), selected = fresh.slice(0, count), time = new Date().toISOString();
+    const count = Number(requested); let selected;
+    if (topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
+      selected = [];
+      for (const section of exam.sections) selected.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
+      if (selected.length < count) { const selectedIds = new Set(selected.map((row) => row.id)); selected.push(...fresh.filter((row) => !selectedIds.has(row.id)).slice(0,count-selected.length)); }
+      selected = shuffle(selected);
+    } else selected = fresh.slice(0,count);
+    const time = new Date().toISOString();
     if (selected.length) await db.batch(selected.map((q) => db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)").bind(user.id, q.id, time)));
-    return reply(200, { questions: selected.map(publicQuestion), target, requested: count, available: rows.length, unseen: fresh.length });
+    return reply(200, { questions: selected.map(publicQuestion), target, examId, requested: count, available: rows.length, unseen: fresh.length });
   }
   if (path === "/api/attempts" && method === "POST") {
     if (!user) return fail(401, "Sign in to continue.");
-    const body = await readJson(request), target = chooseTarget(null, user);
+    const body = await readJson(request), target = chooseTarget(null, user), examId = body.examId || user.examId;
+    if (!examValid(examId) || examId !== user.examId) return fail(400,"Choose the active exam before submitting this session.");
+    const exam = examById.get(examId);
     const ids = Array.isArray(body.questionIds) ? body.questionIds : [];
     if (ids.length < 1 || ids.length > 100 || new Set(ids).size !== ids.length || ids.some((id) => typeof id !== "string")) return fail(400, "Invalid question list.");
     const rows = (await db.prepare("SELECT * FROM questions WHERE active=1 AND id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids).all()).results || [];
     const byId = new Map(rows.map((row) => [row.id, row])), questions = ids.map((id) => byId.get(id));
-    if (questions.some((q) => !q) || (target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(400, "The question set is unavailable for this target.");
+    if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(400, "The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
     let correct = 0, wrong = 0, unanswered = 0, scoreMarks = 0;
     const reviewed = questions.map((q) => {
       const raw = answers[q.id], selected = raw == null ? null : Number(raw);
       if (selected !== null && (!Number.isInteger(selected) || selected < 0 || selected > 3)) throw Object.assign(new Error("Invalid selected answer."), { status: 400 });
-      const isCorrect = selected !== null && selected === q.answer_index, mark = selected === null ? 0 : isCorrect ? 1 : -1 / 3;
+      const isCorrect = selected !== null && selected === q.answer_index, mark = selected === null ? 0 : isCorrect ? 1 : -exam.negativeMark;
       if (selected === null) unanswered++; else if (isCorrect) correct++; else wrong++;
       scoreMarks += mark; return { q, selected, isCorrect, mark };
     });
     const mode = body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";
     const label = String(body.label || (mode === "topic" ? "Topic practice" : mode === "daily" ? "Daily GK" : "Mixed mini mock")).slice(0, 80);
     const id = crypto.randomUUID(), createdAt = new Date().toISOString(), scorePercent = scoreMarks / questions.length * 100;
-    const batch = [db.prepare("INSERT INTO attempts(id,user_id,target,mode,label,total_questions,correct_count,wrong_count,unanswered_count,score_marks,score_percent,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, user.id, target, mode, label, questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt)];
+    const batch = [db.prepare("INSERT INTO attempts(id,user_id,exam_id,target,mode,label,total_questions,correct_count,wrong_count,unanswered_count,score_marks,score_percent,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, user.id, examId, target, mode, label, questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt)];
     for (const item of reviewed) batch.push(db.prepare("INSERT INTO responses(attempt_id,question_id,selected_index,is_correct,mark) VALUES(?,?,?,?,?)").bind(id, item.q.id, item.selected, item.isCorrect ? 1 : 0, item.mark));
     await db.batch(batch);
-    return reply(201, { attempt: { id, label, target, mode, total: questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt },
+    return reply(201, { attempt: { id, examId, label, target, mode, total: questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt, negativeMark: exam.negativeMark },
       questions: reviewed.map(({ q, selected, isCorrect, mark }) => ({ ...publicQuestion(q), selectedIndex: selected,
         correctAnswerIndex: q.answer_index, isCorrect, mark, explanation: q.explanation, answerText: JSON.parse(q.options_json)[q.answer_index] })) });
   }

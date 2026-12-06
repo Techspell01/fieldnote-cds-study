@@ -1,0 +1,58 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="1200" viewBox="0 0 1200 1200" role="img" aria-labelledby="title desc">
+  <title id="title">Fieldnote now supports three defence exam preparation paths</title>
+  <desc id="desc">A square social graphic showing separate preparation dashboards for CDS, IB ACIO Grade II, and Indian Navy SSC Officers in Fieldnote.</desc>
+  <rect width="1200" height="1200" fill="#f5f5f4"/>
+  <circle cx="1060" cy="118" r="170" fill="#e9e9e6"/>
+  <circle cx="1060" cy="118" r="112" fill="#f0f0ed"/>
+  <g font-family="Arial, Helvetica, sans-serif">
+    <rect x="84" y="76" width="52" height="52" rx="15" fill="#111"/>
+    <text x="110" y="112" fill="#fff" text-anchor="middle" font-size="26" font-weight="800" letter-spacing="-2">F.</text>
+    <text x="153" y="101" fill="#111" font-size="16" font-weight="800" letter-spacing="3">FIELDNOTE</text>
+    <text x="153" y="122" fill="#747474" font-size="11" font-weight="700" letter-spacing="2.1">DEFENCE EXAM PREP</text>
+
+    <rect x="84" y="183" width="253" height="36" rx="18" fill="#e7e7e4"/>
+    <circle cx="105" cy="201" r="5" fill="#1f6f52"/>
+    <text x="120" y="206" fill="#444" font-size="12" font-weight="700" letter-spacing="1.4">A BIGGER FIELDNOTE</text>
+
+    <text x="84" y="302" fill="#111" font-size="62" font-weight="800" letter-spacing="-2.6">Three exams.</text>
+    <text x="84" y="374" fill="#111" font-size="62" font-weight="800" letter-spacing="-2.6">One focused</text>
+    <text x="84" y="446" fill="#111" font-size="62" font-weight="800" letter-spacing="-2.6">workspace.</text>
+    <text x="87" y="495" fill="#5e5e5a" font-size="22">Choose your path. Practice by topic. Track your own progress.</text>
+
+    <rect x="84" y="548" width="330" height="291" rx="22" fill="#fff" stroke="#dededb" stroke-width="2"/>
+    <rect x="108" y="574" width="42" height="42" rx="12" fill="#efefed"/>
+    <text x="129" y="602" text-anchor="middle" fill="#151515" font-size="14" font-weight="800">CDS</text>
+    <text x="108" y="660" fill="#111" font-size="30" font-weight="800" letter-spacing="-1">CDS</text>
+    <text x="108" y="690" fill="#70706c" font-size="16">14 topics · 2,800 questions</text>
+    <line x1="108" y1="715" x2="390" y2="715" stroke="#e8e8e5" stroke-width="2"/>
+    <text x="108" y="751" fill="#31312f" font-size="15" font-weight="700">Timed practice and Daily GK</text>
+    <text x="108" y="781" fill="#70706c" font-size="14">IMA · INA · AFA · OTA</text>
+
+    <rect x="435" y="548" width="330" height="291" rx="22" fill="#fff" stroke="#dededb" stroke-width="2"/>
+    <rect x="459" y="574" width="42" height="42" rx="12" fill="#efefed"/>
+    <text x="480" y="602" text-anchor="middle" fill="#151515" font-size="14" font-weight="800">IB</text>
+    <text x="459" y="660" fill="#111" font-size="30" font-weight="800" letter-spacing="-1">IB ACIO Grade II</text>
+    <text x="459" y="690" fill="#70706c" font-size="16">18 topics · 3,600 questions</text>
+    <line x1="459" y1="715" x2="741" y2="715" stroke="#e8e8e5" stroke-width="2"/>
+    <text x="459" y="751" fill="#31312f" font-size="15" font-weight="700">Tier-I mix and topic practice</text>
+    <text x="459" y="781" fill="#70706c" font-size="14">Reasoning · Quant · English · GK</text>
+
+    <rect x="786" y="548" width="330" height="291" rx="22" fill="#111"/>
+    <rect x="810" y="574" width="42" height="42" rx="12" fill="#30302e"/>
+    <text x="831" y="602" text-anchor="middle" fill="#fff" font-size="13" font-weight="800">NAVY</text>
+    <text x="810" y="660" fill="#fff" font-size="27" font-weight="800" letter-spacing="-1">Indian Navy SSC</text>
+    <text x="810" y="690" fill="#bcbcb7" font-size="16">18 topics · 3,600 questions</text>
+    <line x1="810" y1="715" x2="1092" y2="715" stroke="#3e3e3b" stroke-width="2"/>
+    <text x="810" y="751" fill="#fff" font-size="15" font-weight="700">OIR-style and SSB drills</text>
+    <text x="810" y="781" fill="#bcbcb7" font-size="14">Naval awareness · selection prep</text>
+
+    <rect x="84" y="878" width="1032" height="170" rx="22" fill="#e9e9e6"/>
+    <text x="116" y="926" fill="#6c6c67" font-size="12" font-weight="800" letter-spacing="2">YOUR EXAM. YOUR DASHBOARD.</text>
+    <text x="116" y="976" fill="#111" font-size="27" font-weight="800" letter-spacing="-.6">Separate topics, practice sessions and progress for every path.</text>
+    <text x="116" y="1013" fill="#5f5f5a" font-size="17">Built to support your 2027 preparation journey with original Fieldnote questions.</text>
+
+    <text x="84" y="1111" fill="#111" font-size="17" font-weight="800" letter-spacing="2">FIELDNOTE</text>
+    <text x="1116" y="1111" text-anchor="end" fill="#73736f" font-size="14">fieldnote-cds-study</text>
+    <line x1="84" y1="1080" x2="1116" y2="1080" stroke="#dcdcd8" stroke-width="2"/>
+  </g>
+</svg>

@@ -1,0 +1,118 @@
+[
+  {
+    "id": "cds",
+    "label": "CDS",
+    "name": "Combined Defence Services",
+    "shortName": "CDS",
+    "overviewTitle": "Build your CDS readiness with deliberate practice.",
+    "overviewDescription": "Choose a focused topic set or a mixed practice session. Your CDS questions and progress stay together in this workspace.",
+    "practiceNote": "In-app questions are original Fieldnote practice. Open the linked official papers and memory-based explanations to review actual past-paper questions.",
+    "sourceNote": "UPSC hosts official CDS papers and answer keys. Fieldnote links to them but does not republish their question text.",
+    "selectionNote": "CDS has a written examination followed by SSB assessment for candidates who qualify.",
+    "forecastTitle": "CDS 2027 topic outlook",
+    "mixedCount": 40,
+    "timePerQuestionSeconds": 72,
+    "negativeMark": 0.3333333333,
+    "targetAcademies": true,
+    "dailyGk": true,
+    "commonSubjectMap": {},
+    "sections": [],
+    "extraLessons": [],
+    "outlook": [],
+    "sources": [
+      {"name":"UPSC previous question papers","url":"https://www.upsc.gov.in/exam-documents/question-papers/","description":"Official CDS and other examination papers. Open the paper for the year, subject, and booklet series you need."},
+      {"name":"UPSC answer keys","url":"https://www.upsc.gov.in/exam-documents/answer-key/","description":"Official answer key archive. Match the key to the same paper and booklet series."},
+      {"name":"UPSC CDS I 2027 notification","url":"https://upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf","description":"Official scheme, academy-specific papers, syllabus, and examination information for CDS I 2027."},
+      {"name":"CDS English and Mathematics paper analysis","url":"https://cdsexamanalysis.vercel.app/","description":"Independent analysis of recent CDS papers and topic trends; not an official prediction."},
+      {"name":"CDS General Knowledge topic analysis","url":"https://defencedirecteducation.com/2026/11/17/cds-gk-topic-wise-weightage/","description":"Independent topic count across recent papers. Topic labels and weights are approximate."},
+      {"name":"UPSC website reuse policy","url":"https://upsc.gov.in/website-policies/","description":"Review current reuse terms before reproducing any official question-paper content."}
+    ]
+  },
+  {
+    "id": "ib-acio",
+    "label": "IB ACIO Grade II",
+    "name": "Intelligence Bureau Assistant Central Intelligence Officer Grade II/Executive",
+    "shortName": "IB ACIO",
+    "overviewTitle": "Prepare for the IB ACIO sections with focused practice.",
+    "overviewDescription": "Build speed across current affairs, general studies, numerical aptitude, reasoning, and English. Use the descriptive-paper sources alongside these Tier-I drills.",
+    "practiceNote": "The 2025 notice describes Tier-I as 100 questions in five sections in 60 minutes, with one quarter mark deducted for a wrong answer. Fieldnote uses original practice questions informed by public paper patterns; memory-based compilations are not official IB papers.",
+    "sourceNote": "MHA publishes notices and results. Past-question compilations are memory-based and should be treated as secondary references, not official papers.",
+    "selectionNote": "The 2025 notice lists a 100-question Tier-I, a descriptive Tier-II, and an interview. Confirm the scheme in the next official notice before the 2027 cycle.",
+    "forecastTitle": "IB ACIO 2027 preparation outlook",
+    "mixedCount": 100,
+    "timePerQuestionSeconds": 36,
+    "negativeMark": 0.25,
+    "targetAcademies": false,
+    "dailyGk": false,
+    "commonSubjectMap": {"General Knowledge":"General Studies","Mathematics":"Numerical Aptitude"},
+    "sections": [
+      {"subject":"Current Affairs","count":20},
+      {"subject":"General Studies","count":20},
+      {"subject":"Numerical Aptitude","count":20},
+      {"subject":"Reasoning / Logical Aptitude","count":20},
+      {"subject":"English","count":20}
+    ],
+    "extraLessons": [
+      {"topic":"Current affairs and government schemes","subject":"Current Affairs","time":"20 min","intro":"Revise major public programmes, institutions, reports, and recent developments; refresh time-sensitive facts from current sources.","points":["Keep a dated current-affairs notebook and review it weekly.","Learn each scheme through its aim, ministry, target group, and delivery method.","Separate stable institutional facts from facts that can change each year.","Verify appointments, awards, rankings, and live policy details from current primary sources."],"example":"For a scheme, recall its objective and intended beneficiaries before memorizing launch-year details.","practice":null},
+      {"topic":"Reasoning and logical aptitude","subject":"Reasoning / Logical Aptitude","time":"18 min","intro":"Practise short verbal reasoning patterns and make each inference from the information given.","points":["Write the rule behind a series before selecting an option.","For syllogisms, use only the statements provided; do not add real-world assumptions.","Track direction and relationship changes one step at a time.","Use timed sets to build speed, then review every wrong answer."],"example":"If every A is B and no B is C, then no A can be C.","practice":null},
+      {"topic":"Indian economy and socio-political issues","subject":"General Studies","time":"18 min","intro":"Review core economic terms, public finance, welfare delivery, and current socio-political themes.","points":["Distinguish fiscal policy from monetary policy.","Learn the base used by common price and deficit measures.","Connect policy instruments with their likely effect rather than memorizing names alone.","Use current primary sources for the latest rates, estimates, and policy decisions."],"example":"A fiscal deficit compares government spending with its receipts excluding borrowings.","practice":null},
+      {"topic":"Internal security, cyber and technology","subject":"General Studies","time":"18 min","intro":"Understand security institutions, cyber hygiene, critical infrastructure, and technology concepts at a public-exam level.","points":["Distinguish an incident-response team from an investigation agency.","Protect passwords and one-time codes; verify unexpected requests through a separate channel.","Learn the purpose of critical-infrastructure protection and lawful reporting.","Avoid relying on undated claims about current operations or sensitive methods."],"example":"A request for an OTP from an unknown caller is a warning sign; do not share it and verify through an official channel.","practice":null}
+    ],
+    "outlook": [
+      {"topic":"Current affairs and government schemes","subject":"Current Affairs","detail":"The latest published scheme and policy pattern remains broad; refresh dated facts close to the examination."},
+      {"topic":"General Studies, including polity and economy","subject":"General Studies","detail":"Use the official syllabus and recent memory-based papers to guide breadth, then review stable fundamentals."},
+      {"topic":"Numerical aptitude","subject":"Numerical Aptitude","detail":"Practise core arithmetic accurately under a short time limit."},
+      {"topic":"Reasoning and logical aptitude","subject":"Reasoning / Logical Aptitude","detail":"Series, relationships, coding, and deductions are useful timed-practice areas."},
+      {"topic":"English","subject":"English","detail":"Build accuracy in grammar, vocabulary, sentence completion, and reading comprehension."},
+      {"topic":"Tier-II descriptive writing","subject":"Writing practice","detail":"The 2025 scheme includes an essay, comprehension, and long answers; practise writing separately from MCQs."}
+    ],
+    "sources": [
+      {"name":"Ministry of Home Affairs vacancies and notices","url":"https://www.mha.gov.in/notifications/vacancies","description":"Official MHA notice and recruitment updates. Check the next notification for any changes to the 2027 scheme."},
+      {"name":"MHA official ACIO-II/Exe 2025 recruitment links","url":"https://www.mha.gov.in/sites/default/files/A2Exe_linkpage_18072025.pdf","description":"Official MHA link page for the ACIO-II/Exe 2025 recruitment cycle. Use it to reach the recruitment portal and current notices."},
+      {"name":"IB ACIO Grade II/Executive 2025 detailed advertisement","url":"https://g03.tcsion.com/per/g03/pub/726/EForms/image/ImageDocUpload/71161/1/2101671558.pdf","description":"The detailed 2025 recruitment advertisement linked from the official ACIO-II/Exe application portal. Check the next MHA notice for the 2027 scheme."},
+      {"name":"MHA What’s New archive","url":"https://www.mha.gov.in/archive/whats-new","description":"Official notices and results, including the ACIO-II/Executive 2025 cycle."},
+      {"name":"IB ACIO 2021 memory-based paper · Adda247","url":"https://wpassets.adda247.com/wp-content/uploads/multisite/sites/2/2021/02/18181614/Formatted-IB-ACIO-Grade-II-Memory-Based-Paper-Based-on-Papers-of-18th-Feb-2021-.pdf","description":"A coaching-provider compilation reconstructed from candidate recall; it is not an official IB paper."},
+      {"name":"IB ACIO 2024 memory-based questions · Jagran Josh","url":"https://www.jagranjosh.com/articles/ib-acio-memory-based-questions-2024-asked-in-officer-grade-2-executive-exam-1705494875-1","description":"Candidate-recall questions and discussion from the 2024 cycle; verify facts from primary sources."},
+      {"name":"IB ACIO previous-paper collection · Testbook","url":"https://testbook.com/ib-acio/previous-year-papers","description":"External solved and memory-based paper collection. These are not official IB releases."},
+      {"name":"Press Information Bureau","url":"https://www.pib.gov.in/","description":"Government releases for verifying schemes, policy updates, and current affairs."},
+      {"name":"Reserve Bank of India","url":"https://www.rbi.org.in/","description":"Primary source for monetary policy, banking, and economic releases."}
+    ]
+  },
+  {
+    "id": "navy-ssc",
+    "label": "Indian Navy SSC Officers",
+    "name": "Indian Navy Short Service Commission Officers selection preparation",
+    "shortName": "Navy SSC",
+    "overviewTitle": "Prepare for the Navy SSC selection stages.",
+    "overviewDescription": "Practise OIR-style reasoning, learn about the Navy, and review the SSB process. Your Navy preparation progress is separate from CDS and IB ACIO.",
+    "practiceNote": "Important: the latest Indian Navy SSC notice uses degree-based shortlisting followed by SSB and medical stages; it does not list a standalone written exam. These are original OIR/SSB preparation drills, not Navy SSC previous-paper questions or an official score.",
+    "sourceNote": "Use the latest Indian Navy SSC advertisement for the current entry and branch. SSB task details can vary by entry and call-up instructions.",
+    "selectionNote": "The 2026 notice bases shortlisting on normalized qualifying-degree marks and calls shortlisted candidates for SSB. Practice here is for SSB task formats and general naval awareness, not a written SSC examination.",
+    "forecastTitle": "Navy SSC 2027 selection preparation",
+    "mixedCount": 40,
+    "timePerQuestionSeconds": 72,
+    "negativeMark": 0,
+    "targetAcademies": false,
+    "dailyGk": false,
+    "commonSubjectMap": {"General Knowledge":"General Awareness","Mathematics":"Numerical Aptitude"},
+    "sections": [],
+    "extraLessons": [
+      {"topic":"OIR verbal intelligence","subject":"OIR","time":"15 min","intro":"Practise short verbal analogies, sequences, letter codes, classification, and deductions used in intelligence-rating style drills.","points":["State the relationship between the first pair before applying it to the next.","Check each letter or number position carefully in coding questions.","For a sequence, test a simple consistent rule before a complex one.","These drills are preparation exercises, not a published Navy past paper."],"example":"If a series adds 4 at each step, continue the same rule and verify it against every earlier term.","practice":null},
+      {"topic":"OIR numerical and spatial reasoning","subject":"OIR","time":"15 min","intro":"Build accuracy with quick arithmetic, direction tracking, and text-based spatial patterns.","points":["Estimate first, then calculate exactly.","Track north, south, east, and west on a small sketch when directions change.","Describe the transformation in a figure sequence before choosing an option.","Review the rule, not just the answer, after a timed attempt."],"example":"A clockwise quarter-turn changes an upward arrow to a right-facing arrow.","practice":null},
+      {"topic":"Indian Navy and maritime awareness","subject":"Naval Awareness","time":"18 min","intro":"Review stable public facts about naval organization, maritime geography, and common naval terms.","points":["Learn the roles of commands, ranks, ships, and maritime institutions.","Separate public historical facts from live deployment information.","Use official Navy pages for current structure and recruitment details.","Treat this bank as general awareness practice, not branch-specific technical training."],"example":"The territorial sea and exclusive economic zone are different maritime zones with different legal rights.","practice":null},
+      {"topic":"SSB and PPDT process","subject":"SSB Preparation","time":"18 min","intro":"Understand the published selection stages and practise clear, respectful communication around the task formats.","points":["Read the entry-specific advertisement and call-up letter first.","Screening commonly includes OIR and a picture-perception and discussion task.","Later SSB assessment can include psychological tests, group tasks, and an interview.","There is no universal model personality answer; respond honestly and keep group discussion constructive."],"example":"For a group discussion, explain your point briefly, listen to others, and help the group reach a reasoned conclusion.","practice":null}
+    ],
+    "outlook": [
+      {"topic":"Degree-based shortlisting","subject":"Selection stages","detail":"The 2026 notice uses normalized qualifying-degree marks for SSB shortlisting; check each new entry notice."},
+      {"topic":"OIR and PPDT screening","subject":"SSB Stage I","detail":"Practise verbal reasoning, picture observation, concise storytelling, and respectful discussion as skill drills."},
+      {"topic":"Psychological tests, group tasks, and interview","subject":"SSB Stage II","detail":"Learn the task formats and prepare to communicate clearly; no answer key can predict an individual SSB assessment."},
+      {"topic":"Naval and maritime awareness","subject":"General preparation","detail":"Review stable public facts and use official Indian Navy sources for current details."}
+    ],
+    "sources": [
+      {"name":"Indian Navy SSC Officers advertisement · June 2026","url":"https://www.joinindiannavy.gov.in/files/Advertisement_SSC_Jun_2026.pdf","description":"Official current SSC notice. It states degree-based shortlisting followed by SSB and medical selection stages."},
+      {"name":"Indian Navy recruitment portal","url":"https://www.joinindiannavy.gov.in/","description":"Official source for the latest officer-entry advertisements, eligibility, and application instructions."},
+      {"name":"Indian Navy SSB stage description · official notice","url":"https://www.joinindiannavy.gov.in/files/event_attachments/ues.pdf","description":"An earlier official Navy notice describing OIR, PPDT, psychological tests, group tasks, discussion, and interview. Check the latest entry notice for current instructions."},
+      {"name":"Indian Navy SSC selection notice · June 2026","url":"https://www.joinindiannavy.gov.in/files/Advertisement_SSC_Jun_2026.pdf","description":"Use the official notice to confirm the current entry's shortlisting and SSB process."}
+    ]
+  }
+]

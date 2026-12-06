@@ -6,8 +6,8 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <meta name="theme-color" content="#111111">
 <meta name="robots" content="noindex,nofollow">
-<meta name="description" content="Student workspace for Fieldnote CDS preparation.">
-<title>Fieldnote — CDS preparation</title>
+<meta name="description" content="Fieldnote exam preparation workspace for CDS, IB ACIO Grade II, and Indian Navy SSC Officers.">
+<title>Fieldnote — Exam preparation</title>
 <link rel="stylesheet" href="/styles.css">
 <script src="/app.js" defer></script>
 </head>
@@ -16,16 +16,16 @@
 <div id="appShell" class="app-shell" hidden>
   <aside class="sidebar">
     <a class="brand" href="#" data-page="overview" aria-label="Fieldnote overview">
-      <span class="brand-mark">F</span><span><strong>FIELDNOTE</strong><small>CDS STUDY</small></span>
+      <span class="brand-mark">F</span><span><strong>FIELDNOTE</strong><small>EXAM STUDY</small></span>
     </a>
     <div class="nav-label">Workspace</div>
     <nav class="nav" aria-label="Main navigation">
       <button data-page="overview" class="active"><span class="nav-icon">◫</span>Overview</button>
-      <button data-page="daily"><span class="nav-icon">◷</span>Daily GK</button>
+      <button data-page="daily" data-exam-scope="cds"><span class="nav-icon">◷</span>Daily GK</button>
       <button data-page="practice"><span class="nav-icon">◉</span>Practice</button>
       <button data-page="study"><span class="nav-icon">▤</span>Study library</button>
       <button data-page="progress"><span class="nav-icon">↗</span>My progress</button>
-      <button data-page="forecast"><span class="nav-icon">⌁</span>2027 outlook</button>
+      <button data-page="forecast"><span class="nav-icon">⌁</span><span id="forecastNavLabel">2027 outlook</span></button>
       <button data-page="papers"><span class="nav-icon">↗</span>Paper sources</button>
     </nav>
     <div class="sidebar-bottom">
@@ -42,9 +42,12 @@
   </aside>
   <main class="main">
     <header class="topbar">
-      <div class="crumb"><span>CDS preparation</span><b id="crumb">Overview</b></div>
+      <div class="crumb"><span id="examCrumb">Exam preparation</span><b id="crumb">Overview</b></div>
       <div class="top-actions">
-        <label class="target-control"><span>Target</span><select id="targetSelect" aria-label="Target academy">
+        <label class="exam-control"><span>Exam</span><select id="examSelect" aria-label="Select exam">
+          <option value="cds">CDS</option><option value="ib-acio">IB ACIO Grade II</option><option value="navy-ssc">Indian Navy SSC Officers</option>
+        </select></label>
+        <label class="target-control" id="targetControl"><span>Target</span><select id="targetSelect" aria-label="Target academy">
           <option value="IMA">IMA / INA / AFA</option><option value="OTA">OTA</option>
         </select></label>
         <span class="top-avatar" id="topAvatar">S</span>

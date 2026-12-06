@@ -13,6 +13,13 @@ const DB_PATH = resolve(process.env.CDS_DB_PATH || resolve(ROOT, "data", "fieldn
 mkdirSync(dirname(DB_PATH), { recursive: true });
 
 const questionSeed = [...JSON.parse(readFileSync(resolve(ROOT, "content", "practice-questions.json"), "utf8")), ...JSON.parse(readFileSync(resolve(ROOT, "content", "expanded-practice-questions.json"), "utf8")), ...JSON.parse(readFileSync(resolve(ROOT, "content", "advanced-practice-questions.json"), "utf8"))];
+const questionSeedByExam = [
+  ...questionSeed,
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "ib-acio-questions.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "navy-ssc-questions.json"), "utf8"))
+];
+const exams = JSON.parse(readFileSync(resolve(ROOT, "content", "exams.json"), "utf8"));
+const examById = new Map(exams.map((exam) => [exam.id, exam]));
 const dailyGkSeed = JSON.parse(readFileSync(resolve(ROOT, "content", "daily-gk.json"), "utf8"));
 const lessons = JSON.parse(readFileSync(resolve(ROOT, "content", "lessons.json"), "utf8"));
 
@@ -26,6 +33,7 @@ CREATE TABLE IF NOT EXISTS users (
   password_salt TEXT NOT NULL,
   password_hash TEXT NOT NULL,
   target TEXT NOT NULL DEFAULT 'IMA' CHECK(target IN ('IMA','OTA')),
+  exam_id TEXT NOT NULL DEFAULT 'cds',
   created_at TEXT NOT NULL
 );
 CREATE TABLE IF NOT EXISTS sessions (
@@ -36,6 +44,7 @@ CREATE TABLE IF NOT EXISTS sessions (
 );
 CREATE TABLE IF NOT EXISTS questions (
   id TEXT PRIMARY KEY,
+  exam_id TEXT NOT NULL DEFAULT 'cds',
   subject TEXT NOT NULL,
   topic TEXT NOT NULL,
   concept TEXT NOT NULL,
@@ -59,6 +68,7 @@ CREATE TABLE IF NOT EXISTS questions (
 CREATE TABLE IF NOT EXISTS attempts (
   id TEXT PRIMARY KEY,
   user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+  exam_id TEXT NOT NULL DEFAULT 'cds',
   target TEXT NOT NULL,
   mode TEXT NOT NULL,
   label TEXT NOT NULL,
@@ -103,6 +113,13 @@ CREATE INDEX IF NOT EXISTS idx_visitors_date ON visitor_pageviews(visit_date);
 
 if (!db.prepare("PRAGMA table_info(questions)").all().some((column) => column.name === "passage")) db.exec("ALTER TABLE questions ADD COLUMN passage TEXT");
 
+// Additive migrations preserve existing student accounts, question history, and CDS progress.
+if (!db.prepare("PRAGMA table_info(users)").all().some((column) => column.name === "exam_id")) db.exec("ALTER TABLE users ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'cds'");
+if (!db.prepare("PRAGMA table_info(questions)").all().some((column) => column.name === "exam_id")) db.exec("ALTER TABLE questions ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'cds'");
+if (!db.prepare("PRAGMA table_info(attempts)").all().some((column) => column.name === "exam_id")) db.exec("ALTER TABLE attempts ADD COLUMN exam_id TEXT NOT NULL DEFAULT 'cds'");
+db.exec("CREATE INDEX IF NOT EXISTS idx_questions_exam_subject_topic ON questions(exam_id,subject,topic,active)");
+db.exec("CREATE INDEX IF NOT EXISTS idx_attempts_user_exam_date ON attempts(user_id,exam_id,created_at)");
+
 // Additive migration for databases created by earlier Fieldnote versions.
 if (!db.prepare("PRAGMA table_info(questions)").all().some((column) => column.name === "daily_date")) {
   db.exec("ALTER TABLE questions ADD COLUMN daily_date TEXT");
@@ -121,16 +138,16 @@ if (!analyticsSalt) {
 const publicBaseUrl = process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_BASE_URL).origin : null;
 
 const seed = db.prepare(`INSERT OR IGNORE INTO questions
-    (id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,'original','Fieldnote original practice',NULL,'author_created',NULL,?)`);
+    (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,'original','Fieldnote original practice',NULL,'author_created',NULL,?)`);
 const dailySeed = db.prepare(`INSERT OR IGNORE INTO questions
-    (id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,'original',?,?, 'author_created',?,?)`);
+    (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
+    VALUES (?,'cds',?,?,?,?,?,?,?,?,?,'original',?,?, 'author_created',?,?)`);
 const seedTime = new Date().toISOString();
 db.exec("BEGIN IMMEDIATE");
 try {
-  for (const q of questionSeed) {
-    seed.run(q.id,q.subject,q.topic,q.concept,q.passage || null,q.q ?? q.prompt,JSON.stringify(q.options),q.answer ?? q.answerIndex,q.explanation,q.difficulty || "Core",seedTime);
+  for (const q of questionSeedByExam) {
+    seed.run(q.id,q.examId || "cds",q.subject,q.topic,q.concept,q.passage || null,q.q ?? q.prompt,JSON.stringify(q.options),q.answer ?? q.answerIndex,q.explanation,q.difficulty || "Core",seedTime);
   }
   for (const q of dailyGkSeed.questions) {
     dailySeed.run(q.id,q.subject,q.topic,q.concept,null,q.prompt,JSON.stringify(q.options),q.answerIndex,q.explanation,q.difficulty || "Core",q.sourceName,q.sourceUrl,dailyGkSeed.date,seedTime);
@@ -189,14 +206,14 @@ function currentUser(req) {
   const token = cookieValue(req, COOKIE_NAME);
   if (!token) return null;
   const key = sha256(token);
-  const session = db.prepare(`SELECT s.expires_at, u.id, u.username, u.display_name, u.target
+  const session = db.prepare(`SELECT s.expires_at, u.id, u.username, u.display_name, u.target, u.exam_id
     FROM sessions s JOIN users u ON u.id=s.user_id WHERE s.token_hash=?`).get(key);
   if (!session) return null;
   if (session.expires_at < Date.now()) {
     db.prepare("DELETE FROM sessions WHERE token_hash=?").run(key);
     return null;
   }
-  return { id: session.id, username: session.username, displayName: session.display_name, target: session.target };
+  return { id: session.id, username: session.username, displayName: session.display_name, target: session.target, examId: session.exam_id };
 }
 function issueSession(res, userId) {
   const token = randomBytes(32).toString("base64url");
@@ -260,6 +277,27 @@ function authRequired(user, res) {
 function targetValid(target) {
   return target === "IMA" || target === "OTA";
 }
+function examValid(examId) {
+  return typeof examId === "string" && examById.has(examId);
+}
+function activeExamId(value, user) {
+  const examId = value || user.examId || "cds";
+  if (!examValid(examId)) throw Object.assign(new Error("Choose CDS, IB ACIO Grade II, or Indian Navy SSC Officers."), { status:400 });
+  if (examId !== user.examId) throw Object.assign(new Error("Select this exam in your workspace before opening its content."), { status:400 });
+  return examId;
+}
+function shuffledQuestions(rows) {
+  const shuffled = rows.slice();
+  for (let i=shuffled.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [shuffled[i],shuffled[j]]=[shuffled[j],shuffled[i]]; }
+  return shuffled;
+}
+function lessonCatalog(examId) {
+  const exam = examById.get(examId);
+  if (!exam) return [];
+  const mapped = lessons.map((lesson) => ({ ...lesson, subject: exam.commonSubjectMap[lesson.subject] || lesson.subject,
+    topic: examId !== "cds" && lesson.topic === "Modern history" ? "Indian history" : lesson.topic }));
+  return mapped.concat(exam.extraLessons || []);
+}
 function validIsoDate(value) {
   if (typeof value !== "string" || !/^\d{4}-\d{2}-\d{2}$/.test(value)) return false;
   const parsed = new Date(value + "T00:00:00Z");
@@ -281,14 +319,17 @@ function normalizeQuestion(q, dailyDate = null) {
   for (const key of ["id","subject","topic","prompt","explanation","sourceName"]) {
     if (typeof q[key] !== "string" || !q[key].trim() || q[key].length > 6000) throw new Error("Invalid question field: " + key);
   }
+  const examId = q.examId == null ? "cds" : q.examId;
+  if (!examValid(examId)) throw new Error("Choose a valid examId for each question.");
   if (q.sourceUrl) { let parsed; try { parsed = new URL(q.sourceUrl); } catch { throw new Error("sourceUrl must be a valid HTTPS URL."); } if (parsed.protocol !== "https:") throw new Error("sourceUrl must use HTTPS."); }
   const paperYear = q.paperYear == null ? null : Number(q.paperYear);
   if (paperYear != null && (!Number.isInteger(paperYear) || paperYear < 1900 || paperYear > new Date().getFullYear() + 1)) throw new Error("Invalid paperYear.");
   if (q.sourceType === "official" && (paperYear == null || !q.paperSession)) throw new Error("Official paper questions require paperYear and paperSession metadata.");
   if (dailyDate !== null && !validIsoDate(dailyDate)) throw new Error("Daily GK date must use YYYY-MM-DD.");
+  if (dailyDate !== null && examId !== "cds") throw new Error("Daily GK questions belong to the CDS study bank.");
   if (dailyDate !== null && (q.subject !== "General Knowledge" || q.topic !== "Daily GK")) throw new Error("Daily GK questions must use subject General Knowledge and topic Daily GK.");
   return {
-    id:q.id.trim(), subject:q.subject.trim(), topic:q.topic.trim(),
+    id:q.id.trim(), examId, subject:q.subject.trim(), topic:q.topic.trim(),
     concept:typeof q.concept === "string" ? q.concept.slice(0,180) : q.topic.trim(),
     passage:typeof q.passage === "string" ? q.passage.trim().slice(0,8000) : null,
     prompt:q.prompt.trim(), options, answerIndex:q.answerIndex, explanation:q.explanation.trim(),
@@ -301,21 +342,21 @@ function normalizeQuestion(q, dailyDate = null) {
 }
 function saveQuestion(q) {
   db.prepare(`INSERT INTO questions
-    (id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,paper_year,paper_session,paper_series,daily_date,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
-    ON CONFLICT(id) DO UPDATE SET subject=excluded.subject,topic=excluded.topic,concept=excluded.concept,passage=excluded.passage,prompt=excluded.prompt,
+    (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,paper_year,paper_session,paper_series,daily_date,created_at)
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,?)
+    ON CONFLICT(id) DO UPDATE SET exam_id=excluded.exam_id,subject=excluded.subject,topic=excluded.topic,concept=excluded.concept,passage=excluded.passage,prompt=excluded.prompt,
     options_json=excluded.options_json,answer_index=excluded.answer_index,explanation=excluded.explanation,difficulty=excluded.difficulty,
     source_type=excluded.source_type,source_name=excluded.source_name,source_url=excluded.source_url,rights_status=excluded.rights_status,
     paper_year=excluded.paper_year,paper_session=excluded.paper_session,paper_series=excluded.paper_series,
     daily_date=COALESCE(excluded.daily_date,questions.daily_date),active=1`)
-    .run(q.id,q.subject,q.topic,q.concept,q.passage,q.prompt,JSON.stringify(q.options),q.answerIndex,q.explanation,q.difficulty,q.sourceType,q.sourceName,q.sourceUrl,q.rightsStatus,q.paperYear,q.paperSession,q.paperSeries,q.dailyDate || null,new Date().toISOString());
+    .run(q.id,q.examId,q.subject,q.topic,q.concept,q.passage,q.prompt,JSON.stringify(q.options),q.answerIndex,q.explanation,q.difficulty,q.sourceType,q.sourceName,q.sourceUrl,q.rightsStatus,q.paperYear,q.paperSession,q.paperSeries,q.dailyDate || null,new Date().toISOString());
 }
 function questionPublic(row) {
-  return { id:row.id,subject:row.subject,topic:row.topic,concept:row.concept,passage:row.passage,prompt:row.prompt,options:JSON.parse(row.options_json),
+  return { id:row.id,examId:row.exam_id,subject:row.subject,topic:row.topic,concept:row.concept,passage:row.passage,prompt:row.prompt,options:JSON.parse(row.options_json),
     difficulty:row.difficulty,sourceType:row.source_type,sourceName:row.source_name,sourceUrl:row.source_url,dailyDate:row.daily_date,paperYear:row.paper_year,paperSession:row.paper_session };
 }
-function getPatterns() {
-  const rows = db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE active=1 AND paper_year IS NOT NULL AND paper_year < 2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").all();
+function getPatterns(examId) {
+  const rows = db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE exam_id=? AND active=1 AND paper_year IS NOT NULL AND paper_year < 2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").all(examId);
   const papersBySubject = new Map();
   const topics = new Map();
   const yearSet = new Set();
@@ -364,11 +405,11 @@ function getPatterns() {
   });
   return {ready,papers:paperTotal,years:yearSet.size,latestYear:newest,recentWindow:5,topics:ranked};
 }
-function getProgress(userId) {
+function getProgress(userId,examId) {
   const summary = db.prepare(`SELECT COUNT(*) AS sessions,COALESCE(SUM(total_questions),0) AS totalQuestions,
     COALESCE(SUM(correct_count),0) AS correct,COALESCE(SUM(wrong_count),0) AS wrong,
     COALESCE(SUM(unanswered_count),0) AS unanswered,COALESCE(AVG(score_percent),0) AS averageNet
-    FROM attempts WHERE user_id=?`).get(userId);
+    FROM attempts WHERE user_id=? AND exam_id=?`).get(userId,examId);
   const attempted = summary.correct + summary.wrong;
   const topics = db.prepare(`SELECT q.topic,q.subject,COUNT(*) AS total,
     SUM(CASE WHEN r.selected_index IS NOT NULL THEN 1 ELSE 0 END) AS attempted,
@@ -376,21 +417,21 @@ function getProgress(userId) {
     SUM(CASE WHEN r.selected_index IS NOT NULL AND r.is_correct=0 THEN 1 ELSE 0 END) AS wrong,
     SUM(r.mark) AS netMarks
     FROM responses r JOIN attempts a ON a.id=r.attempt_id JOIN questions q ON q.id=r.question_id
-    WHERE a.user_id=? GROUP BY q.subject,q.topic`).all(userId).map((t) => ({
+    WHERE a.user_id=? AND a.exam_id=? AND q.exam_id=? GROUP BY q.subject,q.topic`).all(userId,examId,examId).map((t) => ({
       topic:t.topic,subject:t.subject,total:t.total,attempted:t.attempted,correct:t.correct,wrong:t.wrong,
       accuracy:t.attempted ? Math.round(t.correct/t.attempted*100) : null,
       netPercent:t.total ? Math.round(t.netMarks/t.total*100) : 0
     }));
   const recent = db.prepare(`SELECT id,label,target,total_questions AS total,correct_count AS correct,wrong_count AS wrong,
     unanswered_count AS unanswered,score_percent AS scorePercent,created_at AS createdAt
-    FROM attempts WHERE user_id=? ORDER BY created_at DESC LIMIT 8`).all(userId);
+    FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 8`).all(userId,examId);
   const trend = db.prepare(`SELECT score_percent AS scorePercent,created_at AS createdAt,label FROM attempts
-    WHERE user_id=? ORDER BY created_at DESC LIMIT 7`).all(userId).reverse();
+    WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 7`).all(userId,examId).reverse();
   return {
     summary:{sessions:summary.sessions,totalQuestions:summary.totalQuestions,correct:summary.correct,wrong:summary.wrong,
       unanswered:summary.unanswered,accuracy:attempted?Math.round(summary.correct/attempted*100):null,
       averageNet:summary.sessions?Math.round(summary.averageNet*100)/100:null},
-    topics,recent,trend,patterns:getPatterns()
+    topics,recent,trend,patterns:getPatterns(examId)
   };
 }
 function validateAdminToken(req) {
@@ -487,19 +528,19 @@ async function handle(req, res) {
     db.prepare("INSERT INTO users(id,username,display_name,password_salt,password_hash,target,created_at) VALUES(?,?,?,?,?,'IMA',?)")
       .run(id,username,displayName,salt,hash,new Date().toISOString());
     issueSession(res,id);
-    return send(res,201,{user:{id,username,displayName,target:"IMA"}});
+    return send(res,201,{user:{id,username,displayName,target:"IMA",examId:"cds"}});
   }
   if (path === "/api/auth/login" && method === "POST") {
     if (rateLimited(req)) return fail(res,429,"Too many sign-in attempts. Try again in 15 minutes.");
     const body = await readJson(req);
     const username = String(body.username || "").trim().toLowerCase();
     const password = String(body.password || "");
-    const row = db.prepare("SELECT id,username,display_name,password_salt,password_hash,target FROM users WHERE username=?").get(username);
+    const row = db.prepare("SELECT id,username,display_name,password_salt,password_hash,target,exam_id FROM users WHERE username=?").get(username);
     const salt = row ? row.password_salt : "fieldnote-static-dummy-salt";
     const derived = passwordHash(password.slice(0,128),salt);
     if (!row || !safeEqual(derived,row.password_hash)) return fail(res,401,"Username or password is incorrect.");
     issueSession(res,row.id);
-    return send(res,200,{user:{id:row.id,username:row.username,displayName:row.display_name,target:row.target}});
+    return send(res,200,{user:{id:row.id,username:row.username,displayName:row.display_name,target:row.target,examId:row.exam_id}});
   }
   if (path === "/api/auth/logout" && method === "POST") {
     const key = getSessionHash(req);
@@ -509,13 +550,20 @@ async function handle(req, res) {
   }
 
   const user = currentUser(req);
+  if (path === "/api/exams" && method === "GET") {
+    if (!authRequired(user,res)) return;
+    return send(res,200,{exams});
+  }
   if (path === "/api/me" && method === "GET") return user ? send(res,200,{user}) : fail(res,401,"Sign in to continue.");
   if (path === "/api/me" && method === "PATCH") {
     if (!authRequired(user,res)) return;
     const body = await readJson(req);
-    if (!targetValid(body.target)) return fail(res,400,"Invalid target academy.");
-    db.prepare("UPDATE users SET target=? WHERE id=?").run(body.target,user.id);
-    return send(res,200,{user:{...user,target:body.target}});
+    const target = body.target === undefined ? user.target : body.target;
+    const examId = body.examId === undefined ? user.examId : body.examId;
+    if (!targetValid(target)) return fail(res,400,"Invalid target academy.");
+    if (!examValid(examId)) return fail(res,400,"Invalid exam selection.");
+    db.prepare("UPDATE users SET target=?,exam_id=? WHERE id=?").run(target,examId,user.id);
+    return send(res,200,{user:{...user,target,examId}});
   }
   if (path === "/api/account" && method === "DELETE") {
     if (!authRequired(user,res)) return;
@@ -525,50 +573,50 @@ async function handle(req, res) {
   }
   if (path === "/api/lessons" && method === "GET") {
     if (!authRequired(user,res)) return;
-    const visible = lessons.filter((l) => user.target !== "OTA" || l.subject !== "Mathematics");
-    return send(res,200,{lessons:visible.map((l) => ({...l,questionCount:db.prepare("SELECT COUNT(*) AS n FROM questions WHERE active=1 AND daily_date IS NULL AND subject=? AND topic=?").get(l.subject,l.topic).n}))});
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    const catalog = lessonCatalog(examId);
+    const visible = catalog.filter((l) => examId !== "cds" || user.target !== "OTA" || l.subject !== "Mathematics");
+    return send(res,200,{lessons:visible.map((l) => ({...l,questionCount:db.prepare("SELECT COUNT(*) AS n FROM questions WHERE active=1 AND daily_date IS NULL AND exam_id=? AND subject=? AND topic=?").get(examId,l.subject,l.topic).n}))});
   }
   if (path === "/api/daily-gk" && method === "GET") {
     if (!authRequired(user,res)) return;
-    const latest = db.prepare("SELECT MAX(daily_date) AS date,COUNT(*) AS questionCount FROM questions WHERE active=1 AND daily_date IS NOT NULL AND daily_date=(SELECT MAX(daily_date) FROM questions WHERE active=1 AND daily_date IS NOT NULL)").get();
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    if (examId !== "cds") return send(res,200,{date:null,questionCount:0,unseenCount:0,sources:[]});
+    const latest = db.prepare("SELECT MAX(daily_date) AS date,COUNT(*) AS questionCount FROM questions WHERE exam_id='cds' AND active=1 AND daily_date IS NOT NULL AND daily_date=(SELECT MAX(daily_date) FROM questions WHERE exam_id='cds' AND active=1 AND daily_date IS NOT NULL)").get();
     if (!latest.date) return send(res,200,{date:null,questionCount:0,unseenCount:0,sources:[]});
-    const sources = db.prepare("SELECT DISTINCT source_name AS name,source_url AS url FROM questions WHERE active=1 AND daily_date=? AND source_url IS NOT NULL ORDER BY source_name").all(latest.date);
-    const seen = db.prepare("SELECT COUNT(*) AS n FROM question_exposures e JOIN questions q ON q.id=e.question_id WHERE e.user_id=? AND q.daily_date=?").get(user.id,latest.date).n;
+    const sources = db.prepare("SELECT DISTINCT source_name AS name,source_url AS url FROM questions WHERE exam_id='cds' AND active=1 AND daily_date=? AND source_url IS NOT NULL ORDER BY source_name").all(latest.date);
+    const seen = db.prepare("SELECT COUNT(*) AS n FROM question_exposures e JOIN questions q ON q.id=e.question_id WHERE e.user_id=? AND q.exam_id='cds' AND q.daily_date=?").get(user.id,latest.date).n;
     return send(res,200,{date:latest.date,questionCount:latest.questionCount,unseenCount:latest.questionCount-seen,sources});
   }
   if (path === "/api/papers" && method === "GET") {
     if (!authRequired(user,res)) return;
-    return send(res,200,{sources:[
-      {name:"UPSC previous question papers",url:"https://www.upsc.gov.in/exam-documents/question-papers/",description:"Official CDS and other examination papers. Open on UPSC; Fieldnote does not republish paper text without permission."},
-      {name:"UPSC CDS I 2027 notification",url:"https://upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf",description:"Official scheme, academy-specific papers, syllabus, and exam information for CDS I 2027."},
-      {name:"UPSC answer keys",url:"https://www.upsc.gov.in/exam-documents/answer-key/",description:"Official answer key archive. Match the paper series when reviewing a key."},
-      {name:"UPSC website reuse policy",url:"https://upsc.gov.in/website-policies/",description:"Check the current permission requirements before importing UPSC or third-party question text."},
-      {name:"UnlockIAS CDS solved papers",url:"https://www.unlockias.in/upsc-other-exam-pyq/cds-pyq",description:"Independent solved papers and explanations. Some answers are derived rather than from an official key; cross-check when possible."},
-      {name:"Testbook CDS previous papers",url:"https://testbook.com/cds/previous-year-papers",description:"External solved-paper resource. Open on Testbook; its content is not copied into Fieldnote."},
-      {name:"Cavalier CDS solved papers",url:"https://www.cavalier.in/cds-pyq/",description:"External solved-paper resource and explanations. Open on Cavalier."},
-      {name:"CDS paper pattern analysis",url:"https://cdsexamanalysis.vercel.app/",description:"Independent analysis of recent CDS papers with topic trends and sample-size notes. Not an official UPSC prediction."},
-      {name:"CDS General Knowledge weightage analysis",url:"https://defencedirecteducation.com/2026/11/17/cds-gk-topic-wise-weightage/",description:"An independent topic count from ten recent official GK papers; the authors note that topic tagging is approximate."},
-      {name:"CDS topic-wise previous-paper summaries",url:"https://previousyearquestions.app/cds/topics/",description:"Topic summaries with links to official papers. Read the official PDF for the complete paper."}
-    ]});
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    const exam = examById.get(examId);
+    return send(res,200,{examId,sourceNote:exam.sourceNote,selectionNote:exam.selectionNote,sources:exam.sources});
   }
   if (path === "/api/progress" && method === "GET") {
     if (!authRequired(user,res)) return;
-    return send(res,200,getProgress(user.id));
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    return send(res,200,getProgress(user.id,examId));
   }
   if (path === "/api/questions" && method === "GET") {
     if (!authRequired(user,res)) return;
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    const exam = examById.get(examId);
     const target = parseTarget(url.searchParams.get("target"),user);
     const subject = url.searchParams.get("subject");
     const topic = url.searchParams.get("topic");
     const dailyDate = url.searchParams.get("dailyDate");
     const requested = url.searchParams.get("count");
-    if (subject && !["English","General Knowledge","Mathematics"].includes(subject)) return fail(res,400,"Invalid subject.");
+    const catalog = lessonCatalog(examId);
+    if (subject && !catalog.some((lesson) => lesson.subject === subject)) return fail(res,400,"Invalid subject.");
     if (requested !== null && (!/^\d+$/.test(requested) || Number(requested)<1 || Number(requested)>100)) return fail(res,400,"Question count must be from 1 to 100.");
-    const clauses = ["active=1"];
-    const params = [];
-    if (target === "OTA") clauses.push("subject<>'Mathematics'");
+    const clauses = ["active=1","exam_id=?"];
+    const params = [examId];
+    if (examId === "cds" && target === "OTA") clauses.push("subject<>'Mathematics'");
     if (dailyDate !== null) {
       if (!validIsoDate(dailyDate)) return fail(res,400,"Daily GK date must use YYYY-MM-DD.");
+      if (examId !== "cds") return fail(res,400,"Daily GK is available in the CDS workspace.");
       clauses.push("daily_date=?"); params.push(dailyDate);
     } else clauses.push("daily_date IS NULL");
     if (subject) { clauses.push("subject=?"); params.push(subject); }
@@ -579,20 +627,32 @@ async function handle(req, res) {
     const fresh = rows.filter((row) => !seen.has(row.id));
     for (let i=fresh.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [fresh[i],fresh[j]]=[fresh[j],fresh[i]]; }
     const count = Number(requested);
-    const questions = fresh.slice(0,count);
+    let questions;
+    if (topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
+      questions = [];
+      for (const section of exam.sections) questions.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
+      if (questions.length < count) {
+        const selectedIds = new Set(questions.map((row) => row.id));
+        questions.push(...fresh.filter((row) => !selectedIds.has(row.id)).slice(0,count-questions.length));
+      }
+      questions = shuffledQuestions(questions);
+    } else questions = fresh.slice(0,count);
     const exposedAt = new Date().toISOString();
     const markExposed = db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)");
     for (const question of questions) markExposed.run(user.id,question.id,exposedAt);
-    return send(res,200,{questions:questions.map(questionPublic),target,requested:count,available:rows.length,unseen:fresh.length});
+    return send(res,200,{examId,questions:questions.map(questionPublic),target,requested:count,available:rows.length,unseen:fresh.length});
   }
   if (path === "/api/attempts" && method === "POST") {
     if (!authRequired(user,res)) return;
     const body = await readJson(req);
+    const examId = body.examId || user.examId;
+    if (!examValid(examId) || examId !== user.examId) return fail(res,400,"Choose the active exam before submitting this session.");
+    const exam = examById.get(examId);
     const target = parseTarget(null,user);
     const ids = Array.isArray(body.questionIds) ? body.questionIds : [];
     if (ids.length < 1 || ids.length > 100 || new Set(ids).size !== ids.length || ids.some((id) => typeof id !== "string")) return fail(res,400,"Invalid question list.");
     const questions = ids.map((id) => db.prepare("SELECT * FROM questions WHERE id=? AND active=1").get(id));
-    if (questions.some((q) => !q) || (target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(res,400,"The question set is unavailable for this target.");
+    if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(res,400,"The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
     let correct = 0, wrong = 0, unanswered = 0, scoreMarks = 0;
     const reviewed = questions.map((q) => {
@@ -600,7 +660,7 @@ async function handle(req, res) {
       const selected = raw === null || raw === undefined ? null : Number(raw);
       if (selected !== null && (!Number.isInteger(selected) || selected < 0 || selected > 3)) throw Object.assign(new Error("Invalid selected answer."), { status:400 });
       const isCorrect = selected !== null && selected === q.answer_index;
-      const mark = selected === null ? 0 : isCorrect ? 1 : -1/3;
+      const mark = selected === null ? 0 : isCorrect ? 1 : -exam.negativeMark;
       if (selected === null) unanswered++; else if (isCorrect) correct++; else wrong++;
       scoreMarks += mark;
       return { q, selected, isCorrect, mark };
@@ -612,8 +672,8 @@ async function handle(req, res) {
     const scorePercent = scoreMarks / questions.length * 100;
     db.exec("BEGIN IMMEDIATE");
     try {
-      db.prepare(`INSERT INTO attempts(id,user_id,target,mode,label,total_questions,correct_count,wrong_count,unanswered_count,score_marks,score_percent,created_at)
-        VALUES(?,?,?,?,?,?,?,?,?,?,?,?)`).run(id,user.id,target,mode,label,questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt);
+      db.prepare(`INSERT INTO attempts(id,user_id,exam_id,target,mode,label,total_questions,correct_count,wrong_count,unanswered_count,score_marks,score_percent,created_at)
+        VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)`).run(id,user.id,examId,target,mode,label,questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt);
       const saveResponse = db.prepare("INSERT INTO responses(attempt_id,question_id,selected_index,is_correct,mark) VALUES(?,?,?,?,?)");
       for (const item of reviewed) saveResponse.run(id,item.q.id,item.selected,item.isCorrect?1:0,item.mark);
       db.exec("COMMIT");
@@ -621,7 +681,7 @@ async function handle(req, res) {
       db.exec("ROLLBACK");
       throw error;
     }
-    return send(res,201,{attempt:{id,label,target,mode,total:questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt},
+    return send(res,201,{attempt:{id,examId,label,target,mode,total:questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt,negativeMark:exam.negativeMark},
       questions:reviewed.map(({q,selected,isCorrect,mark}) => ({...questionPublic(q),selectedIndex:selected,correctAnswerIndex:q.answer_index,isCorrect,mark,explanation:q.explanation,answerText:JSON.parse(q.options_json)[q.answer_index]}))});
   }
   if (path === "/api/admin/daily-gk/import" && method === "POST") {

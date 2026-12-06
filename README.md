@@ -1,6 +1,6 @@
-# Fieldnote — CDS Study Companion
+# Fieldnote — Defence Exam Study Companion
 
-A free, original-question study website for CDS aspirants. It includes a Node.js local server with SQLite, a Cloudflare Workers deployment with durable D1 storage, a dated Daily GK workflow, topic analysis, and a private owner analytics dashboard.
+A free, original-question study website for CDS, IB ACIO Grade II, and Indian Navy SSC Officers preparation. It includes a Node.js local server with SQLite, a Cloudflare Workers deployment with durable D1 storage, a dated Daily GK workflow for CDS, topic analysis, and a private owner analytics dashboard.
 
 ## Run locally
 
@@ -12,22 +12,27 @@ npm start
 
 Open <http://127.0.0.1:4173>. Student accounts, attempts, question exposures, and site analytics are stored in `data/fieldnote.sqlite`. Do not delete this file if you want to keep local student progress.
 
-The app contains 2,800 original practice questions: 200 in each of 14 study topics, plus the dated Daily GK batch. Each student gets 40 fresh questions per topic session. Questions are not repeated for that student until they have seen that topic's bank. The two 2027 IMA / INA / AFA papers use English, General Knowledge, and Elementary Mathematics; OTA omits Mathematics. The 14 study topics are practice modules, not claims about the number of questions in a real exam paper.
+The CDS bank contains 2,800 original practice questions across 14 topics. The IB ACIO Grade II and Indian Navy SSC preparation banks each contain 3,600 questions across 18 topics: a shared foundation plus four exam-specific topics. Each topic has 200 questions, and a topic session serves up to 40 fresh questions at a time. Question banks and progress are kept separate by selected exam.
+
+The IB mixed practice follows the 2025 Tier-I scheme of 100 questions: 20 each in Current Affairs, General Studies, Numerical Aptitude, Reasoning / Logical Aptitude, and English. The app also links to descriptive Tier-II preparation sources. Confirm the next official notice before the 2027 cycle.
+
+The current Indian Navy SSC Officers notice does not describe a standalone written examination. That section contains original OIR-style and SSB preparation drills, naval awareness, and selection-stage notes; it does not present them as Navy SSC previous-paper questions or an official written score. Entry-specific notices and call-up instructions take precedence.
 
 ## Student features
 
 - Sign-up and sign-in, with password hashes and HTTP-only sessions
+- Exam selector for CDS, IB ACIO Grade II, and Indian Navy SSC Officers, with separate dashboards and saved progress
 - IMA, INA, AFA, and OTA targets; Mathematics is hidden for OTA
-- Timed mixed and topic practice, plus dated Daily GK sessions
-- Server-side scoring: +1 correct, −1/3 incorrect, 0 unanswered
+- Timed mixed and topic practice; CDS Daily GK sessions
+- Exam-specific scoring: CDS uses −1/3, IB ACIO Tier-I uses −1/4, and Navy SSB drills have no official written-paper score
 - Answer explanations, original comprehension passages, progress history, and topic-level study recommendations
-- A 2027 topic outlook with cited public paper-analysis sources; it reports topic patterns, not exact predicted questions
-- Links to UPSC's own question papers and answer keys
+- Exam-specific 2027 preparation outlooks that describe important syllabus areas, not exact predicted questions
+- Links to UPSC papers and keys, IB memory-based compilations, and current Indian Navy SSC selection notices
 - Responsive black-and-white design
 
 ## Question content and updates
 
-The built-in practice bank is original Fieldnote material. It is not a copy of UPSC or coaching-company question text. Students can open the source papers and answer keys from the **Paper sources** area, then use Fieldnote's original questions to practise the same skills.
+The built-in practice banks are original Fieldnote material. They are not copied from UPSC, IB, or coaching-company question text. CDS papers and keys are linked from UPSC. IB memory-based papers are candidate-recall references rather than official IB releases. The Navy SSC section links to official notices and SSB information because the current entry has no standalone written-paper archive.
 
 Daily GK is date-stamped and source-linked. New sets are published after someone checks the source facts, answer, and explanation. This repository does not crawl news sites or silently claim to publish a new set every day. The current set is the latest batch included in `content/daily-gk.json`; add the next reviewed set with:
 
@@ -77,5 +82,12 @@ The smoke check expects a separate server at `http://127.0.0.1:4174` and creates
 - [UPSC previous CDS examination papers](https://www.upsc.gov.in/previous-exam-details/?q=Combined+Defence+Services+Examination+%28I%29)
 - [Independent CDS English and Mathematics analysis](https://cdsexamanalysis.vercel.app/)
 - [Independent CDS General Knowledge topic analysis](https://defencedirecteducation.com/2026/11/17/cds-gk-topic-wise-weightage/)
+- [Ministry of Home Affairs vacancies and notices](https://www.mha.gov.in/notifications/vacancies)
+- [MHA official ACIO-II/Exe 2025 recruitment links](https://www.mha.gov.in/sites/default/files/A2Exe_linkpage_18072025.pdf)
+- [IB ACIO Grade II/Executive 2025 detailed advertisement](https://g03.tcsion.com/per/g03/pub/726/EForms/image/ImageDocUpload/71161/1/2101671558.pdf)
+- [IB ACIO 2021 memory-based paper · Adda247](https://wpassets.adda247.com/wp-content/uploads/multisite/sites/2/2021/02/18181614/Formatted-IB-ACIO-Grade-II-Memory-Based-Paper-Based-on-Papers-of-18th-Feb-2021-.pdf)
+- [IB ACIO 2024 memory-based questions · Jagran Josh](https://www.jagranjosh.com/articles/ib-acio-memory-based-questions-2024-asked-in-officer-grade-2-executive-exam-1705494875-1)
+- [Indian Navy SSC Officers advertisement · June 2026](https://www.joinindiannavy.gov.in/files/Advertisement_SSC_Jun_2026.pdf)
+- [Indian Navy recruitment portal](https://www.joinindiannavy.gov.in/)
 
 Fieldnote is made by **harinand.as**. It is an independent preparation companion and is not affiliated with UPSC or the linked coaching providers.
