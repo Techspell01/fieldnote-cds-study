@@ -165,6 +165,9 @@ const AUTH_WINDOW = 15 * 60 * 1000;
 const AUTH_LIMIT = 8;
 const SESSION_DAYS = 14;
 const COOKIE_NAME = "fieldnote_session";
+const ADMIN_COOKIE_NAME = "fieldnote_admin_session";
+const ADMIN_SESSION_SECONDS = 31536000;
+const COMMON_TOPICS = ["Vocabulary","Grammar","Sentence completion","Comprehension","Indian polity","Indian history","Indian geography","General science","Arithmetic","Ratio and proportion","Profit and loss","Time and work","Simple interest","Speed, time and distance"];
 const VISITOR_COOKIE_NAME = "fieldnote_visitor";
 
 function sha256(value) {
@@ -436,7 +439,7 @@ function getProgress(userId,examId) {
 }
 function validateAdminToken(req) {
   const expected = process.env.CDS_ADMIN_TOKEN;
-  const supplied = req.headers["x-admin-token"];
+  const supplied = req.headers["x-admin-token"] || cookieValue(req, ADMIN_COOKIE_NAME);
   if (!expected || !supplied) return false;
   return safeEqual(supplied, expected);
 }
@@ -484,7 +487,7 @@ async function handle(req, res) {
 
   if (path === "/api/analytics/visit" && method === "POST") {
     const body = await readJson(req,2048);
-    const route = typeof body.route === "string" && /^(\/|\/cds-topic-analysis|app:(overview|daily|practice|study|progress|forecast|papers|quiz|result))$/.test(body.route) ? body.route : "/";
+    const route = typeof body.route === "string" && /^(\/|\/cds-topic-analysis|app:(overview|daily|practice|study|progress|forecast|papers|common|ssb|quiz|result))$/.test(body.route) ? body.route : "/";
     let visitorToken = cookieValue(req,VISITOR_COOKIE_NAME);
     if (!visitorToken || !/^[A-Za-z0-9_-]{20,100}$/.test(visitorToken)) {
       visitorToken = randomBytes(24).toString("base64url");
@@ -496,6 +499,15 @@ async function handle(req, res) {
     const day = new Intl.DateTimeFormat("en-CA",{timeZone:"Asia/Kolkata"}).format(new Date());
     db.prepare(`INSERT INTO visitor_pageviews(visitor_hash,visit_date,route,view_count) VALUES(?,?,?,1)
       ON CONFLICT(visitor_hash,visit_date,route) DO UPDATE SET view_count=view_count+1`).run(visitorHash,day,route);
+    return send(res,200,{ok:true});
+  }
+  if (path === "/api/admin/login" && method === "POST") {
+    const expected = process.env.CDS_ADMIN_TOKEN;
+    const body = await readJson(req,4096);
+    if (!expected || !safeEqual(String(body.token || ""),expected)) return fail(res,403,"Valid admin token required.");
+    const parts = [ADMIN_COOKIE_NAME + "=" + encodeURIComponent(expected),"Path=/","HttpOnly","SameSite=Strict","Max-Age=" + ADMIN_SESSION_SECONDS];
+    if (PROD) parts.push("Secure");
+    appendCookie(res,parts.join("; "));
     return send(res,200,{ok:true});
   }
   if (path === "/api/admin/metrics" && method === "GET") {
@@ -607,10 +619,13 @@ async function handle(req, res) {
     const subject = url.searchParams.get("subject");
     const topic = url.searchParams.get("topic");
     const dailyDate = url.searchParams.get("dailyDate");
+    const common = url.searchParams.get("common") === "1";
     const requested = url.searchParams.get("count");
     const catalog = lessonCatalog(examId);
     if (subject && !catalog.some((lesson) => lesson.subject === subject)) return fail(res,400,"Invalid subject.");
     if (requested !== null && (!/^\d+$/.test(requested) || Number(requested)<1 || Number(requested)>100)) return fail(res,400,"Question count must be from 1 to 100.");
+    if (common && dailyDate !== null) return fail(res,400,"Common practice cannot be combined with Daily GK.");
+    if (common && topic && !COMMON_TOPICS.includes(topic)) return fail(res,400,"Choose a topic shared by CDS, IB ACIO, and Navy preparation.");
     const clauses = ["active=1","exam_id=?"];
     const params = [examId];
     if (examId === "cds" && target === "OTA") clauses.push("subject<>'Mathematics'");
@@ -621,6 +636,7 @@ async function handle(req, res) {
     } else clauses.push("daily_date IS NULL");
     if (subject) { clauses.push("subject=?"); params.push(subject); }
     if (topic) { clauses.push("topic=?"); params.push(topic); }
+    if (common) { clauses.push("topic IN (" + COMMON_TOPICS.map(() => "?").join(",") + ")"); params.push(...COMMON_TOPICS); }
     const rows = db.prepare("SELECT * FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id").all(...params);
     if (requested === null) return send(res,200,{questions:rows.map(questionPublic),target});
     const seen = new Set(db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").all(user.id).map((row) => row.question_id));
@@ -628,7 +644,7 @@ async function handle(req, res) {
     for (let i=fresh.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [fresh[i],fresh[j]]=[fresh[j],fresh[i]]; }
     const count = Number(requested);
     let questions;
-    if (topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
+    if (!common && topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
       questions = [];
       for (const section of exam.sections) questions.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
       if (questions.length < count) {
@@ -654,19 +670,20 @@ async function handle(req, res) {
     const questions = ids.map((id) => db.prepare("SELECT * FROM questions WHERE id=? AND active=1").get(id));
     if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(res,400,"The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
+    const mode = body.mode === "common" ? "common" : body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";
+    if (mode === "common" && questions.some((q) => q.daily_date !== null || !COMMON_TOPICS.includes(q.topic))) return fail(res,400,"A common test can contain only shared-topic questions.");
     let correct = 0, wrong = 0, unanswered = 0, scoreMarks = 0;
     const reviewed = questions.map((q) => {
       const raw = answers[q.id];
       const selected = raw === null || raw === undefined ? null : Number(raw);
       if (selected !== null && (!Number.isInteger(selected) || selected < 0 || selected > 3)) throw Object.assign(new Error("Invalid selected answer."), { status:400 });
       const isCorrect = selected !== null && selected === q.answer_index;
-      const mark = selected === null ? 0 : isCorrect ? 1 : -exam.negativeMark;
+      const mark = selected === null ? 0 : isCorrect ? 1 : mode === "common" ? 0 : -exam.negativeMark;
       if (selected === null) unanswered++; else if (isCorrect) correct++; else wrong++;
       scoreMarks += mark;
       return { q, selected, isCorrect, mark };
     });
-    const mode = body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";
-    const label = String(body.label || (mode === "topic" ? "Topic practice" : mode === "daily" ? "Daily GK" : "Mixed mini mock")).slice(0,80);
+    const label = String(body.label || (mode === "common" ? "Common Test" : mode === "topic" ? "Topic practice" : mode === "daily" ? "Daily GK" : "Mixed mini mock")).slice(0,80);
     const id = randomUUID();
     const createdAt = new Date().toISOString();
     const scorePercent = scoreMarks / questions.length * 100;
@@ -681,7 +698,7 @@ async function handle(req, res) {
       db.exec("ROLLBACK");
       throw error;
     }
-    return send(res,201,{attempt:{id,examId,label,target,mode,total:questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt,negativeMark:exam.negativeMark},
+    return send(res,201,{attempt:{id,examId,label,target,mode,total:questions.length,correct,wrong,unanswered,scoreMarks,scorePercent,createdAt,negativeMark:mode === "common" ? 0 : exam.negativeMark},
       questions:reviewed.map(({q,selected,isCorrect,mark}) => ({...questionPublic(q),selectedIndex:selected,correctAnswerIndex:q.answer_index,isCorrect,mark,explanation:q.explanation,answerText:JSON.parse(q.options_json)[q.answer_index]}))});
   }
   if (path === "/api/admin/daily-gk/import" && method === "POST") {

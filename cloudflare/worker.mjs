@@ -5,7 +5,10 @@ const examById = new Map(exams.map((exam) => [exam.id, exam]));
 
 const SESSION_COOKIE = "fieldnote_session";
 const VISITOR_COOKIE = "fieldnote_visitor";
+const ADMIN_COOKIE = "fieldnote_admin_session";
 const SESSION_SECONDS = 1209600;
+const ADMIN_SESSION_SECONDS = 31536000;
+const COMMON_TOPICS = ["Vocabulary","Grammar","Sentence completion","Comprehension","Indian polity","Indian history","Indian geography","General science","Arithmetic","Ratio and proportion","Profit and loss","Time and work","Simple interest","Speed, time and distance"];
 const AUTH_WINDOW = 900000;
 const AUTH_LIMIT = 8;
 const attemptsByClient = new Map();
@@ -68,6 +71,10 @@ function setCookie(name, value, age, httpOnly = true, site = "Strict", secure = 
   if (secure) parts.push("Secure");
   if (httpOnly) parts.push("HttpOnly");
   return parts.join("; ");
+}
+function validAdminToken(request, env) {
+  const supplied = request.headers.get("X-Admin-Token") || cookie(request, ADMIN_COOKIE);
+  return Boolean(env.CDS_ADMIN_TOKEN && supplied && safeEqual(supplied, env.CDS_ADMIN_TOKEN));
 }
 async function readJson(request, limit = 1048576) {
   if (Number(request.headers.get("Content-Length") || 0) > limit) throw Object.assign(new Error("Request body too large"), { status: 413 });
@@ -236,7 +243,7 @@ const papersList = [
 ];
 
 async function importQuestions(request, env, daily) {
-  if (!env.CDS_ADMIN_TOKEN || !safeEqual(request.headers.get("X-Admin-Token") || "", env.CDS_ADMIN_TOKEN)) return fail(403, "Valid admin token required.");
+  if (!validAdminToken(request, env)) return fail(403, "Valid admin token required.");
   const body = await readJson(request, 5 * 1024 * 1024);
   if (!Array.isArray(body.questions) || body.questions.length < 1 || body.questions.length > (daily ? 100 : 500)) return fail(400, daily ? "Provide 1–100 daily questions." : "Provide 1–500 questions.");
   if (daily && !validDate(body.date)) return fail(400, "Provide a valid batch date in YYYY-MM-DD format.");
@@ -256,7 +263,7 @@ async function api(request, env, url) {
   }
   if (path === "/api/analytics/visit" && method === "POST") {
     const body = await readJson(request, 2048);
-    const route = typeof body.route === "string" && /^(\/|\/cds-topic-analysis|app:(overview|daily|practice|study|progress|forecast|papers|quiz|result))$/.test(body.route) ? body.route : "/";
+    const route = typeof body.route === "string" && /^(\/|\/cds-topic-analysis|app:(overview|daily|practice|study|progress|forecast|papers|common|ssb|quiz|result))$/.test(body.route) ? body.route : "/";
     let visitor = cookie(request, VISITOR_COOKIE);
     const headers = new Headers();
     if (!visitor || !/^[A-Za-z0-9_-]{20,100}$/.test(visitor)) {
@@ -267,8 +274,15 @@ async function api(request, env, url) {
     await db.prepare("INSERT INTO visitor_pageviews(visitor_hash,visit_date,route,view_count) VALUES(?,?,?,1) ON CONFLICT(visitor_hash,visit_date,route) DO UPDATE SET view_count=view_count+1").bind(visitorHash, todayIndia(), route).run();
     return reply(200, { ok: true }, headers);
   }
+  if (path === "/api/admin/login" && method === "POST") {
+    const body = await readJson(request, 4096);
+    if (!env.CDS_ADMIN_TOKEN || !safeEqual(String(body.token || ""), env.CDS_ADMIN_TOKEN)) return fail(403, "Valid admin token required.");
+    const headers = new Headers();
+    headers.append("Set-Cookie", setCookie(ADMIN_COOKIE, env.CDS_ADMIN_TOKEN, ADMIN_SESSION_SECONDS, true, "Strict", url.protocol === "https:"));
+    return reply(200, { ok: true }, headers);
+  }
   if (path === "/api/admin/metrics" && method === "GET") {
-    if (!env.CDS_ADMIN_TOKEN || !safeEqual(request.headers.get("X-Admin-Token") || "", env.CDS_ADMIN_TOKEN)) return fail(403, "Valid admin token required.");
+    if (!validAdminToken(request, env)) return fail(403, "Valid admin token required.");
     const all = await db.prepare("SELECT COUNT(DISTINCT visitor_hash) AS uniqueVisitors,COALESCE(SUM(view_count),0) AS pageViews FROM visitor_pageviews").first();
     const current = await db.prepare("SELECT COUNT(DISTINCT visitor_hash) AS uniqueVisitors,COALESCE(SUM(view_count),0) AS pageViews FROM visitor_pageviews WHERE visit_date=?").bind(todayIndia()).first();
     const [users, sessions, questions] = await Promise.all([db.prepare("SELECT COUNT(*) AS n FROM users").first(), db.prepare("SELECT COUNT(*) AS n FROM attempts").first(), db.prepare("SELECT COUNT(*) AS n FROM questions WHERE active=1").first()]);
@@ -373,21 +387,25 @@ async function api(request, env, url) {
     const examId = activeExamId(url.searchParams.get("examId"),user), exam = examById.get(examId);
     const target = chooseTarget(url.searchParams.get("target"), user), subject = url.searchParams.get("subject");
     const topic = url.searchParams.get("topic"), dailyDate = url.searchParams.get("dailyDate"), requested = url.searchParams.get("count");
+    const common = url.searchParams.get("common") === "1";
     if (subject && !lessonCatalog(examId).some((lesson) => lesson.subject === subject)) return fail(400, "Invalid subject.");
     if (requested !== null && (!/^\d+$/.test(requested) || Number(requested) < 1 || Number(requested) > 100)) return fail(400, "Question count must be from 1 to 100.");
+    if (common && dailyDate !== null) return fail(400, "Common practice cannot be combined with Daily GK.");
+    if (common && topic && !COMMON_TOPICS.includes(topic)) return fail(400, "Choose a topic shared by CDS, IB ACIO, and Navy preparation.");
     const clauses = ["active=1","exam_id=?"], binds = [examId];
     if (examId === "cds" && target === "OTA") clauses.push("subject<>'Mathematics'");
     if (dailyDate !== null) { if (!validDate(dailyDate)) return fail(400, "Daily GK date must use YYYY-MM-DD."); if (examId !== "cds") return fail(400,"Daily GK is available in the CDS workspace."); clauses.push("daily_date=?"); binds.push(dailyDate); }
     else clauses.push("daily_date IS NULL");
     if (subject) { clauses.push("subject=?"); binds.push(subject); }
     if (topic) { clauses.push("topic=?"); binds.push(topic); }
+    if (common) { clauses.push("topic IN (" + COMMON_TOPICS.map(() => "?").join(",") + ")"); binds.push(...COMMON_TOPICS); }
     const rows = (await db.prepare("SELECT * FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id").bind(...binds).all()).results || [];
     if (requested === null) return reply(200, { questions: rows.map(publicQuestion), target, examId });
     const exposed = (await db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").bind(user.id).all()).results || [];
     const seen = new Set(exposed.map((row) => row.question_id)), fresh = rows.filter((row) => !seen.has(row.id));
     for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]]; }
     const count = Number(requested); let selected;
-    if (topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
+    if (!common && topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
       selected = [];
       for (const section of exam.sections) selected.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
       if (selected.length < count) { const selectedIds = new Set(selected.map((row) => row.id)); selected.push(...fresh.filter((row) => !selectedIds.has(row.id)).slice(0,count-selected.length)); }
@@ -408,21 +426,22 @@ async function api(request, env, url) {
     const byId = new Map(rows.map((row) => [row.id, row])), questions = ids.map((id) => byId.get(id));
     if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(400, "The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
+    const mode = body.mode === "common" ? "common" : body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";
+    if (mode === "common" && questions.some((q) => q.daily_date !== null || !COMMON_TOPICS.includes(q.topic))) return fail(400, "A common test can contain only shared-topic questions.");
     let correct = 0, wrong = 0, unanswered = 0, scoreMarks = 0;
     const reviewed = questions.map((q) => {
       const raw = answers[q.id], selected = raw == null ? null : Number(raw);
       if (selected !== null && (!Number.isInteger(selected) || selected < 0 || selected > 3)) throw Object.assign(new Error("Invalid selected answer."), { status: 400 });
-      const isCorrect = selected !== null && selected === q.answer_index, mark = selected === null ? 0 : isCorrect ? 1 : -exam.negativeMark;
+      const isCorrect = selected !== null && selected === q.answer_index, mark = selected === null ? 0 : isCorrect ? 1 : mode === "common" ? 0 : -exam.negativeMark;
       if (selected === null) unanswered++; else if (isCorrect) correct++; else wrong++;
       scoreMarks += mark; return { q, selected, isCorrect, mark };
     });
-    const mode = body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";
-    const label = String(body.label || (mode === "topic" ? "Topic practice" : mode === "daily" ? "Daily GK" : "Mixed mini mock")).slice(0, 80);
+    const label = String(body.label || (mode === "common" ? "Common Test" : mode === "topic" ? "Topic practice" : mode === "daily" ? "Daily GK" : "Mixed mini mock")).slice(0, 80);
     const id = crypto.randomUUID(), createdAt = new Date().toISOString(), scorePercent = scoreMarks / questions.length * 100;
     const batch = [db.prepare("INSERT INTO attempts(id,user_id,exam_id,target,mode,label,total_questions,correct_count,wrong_count,unanswered_count,score_marks,score_percent,created_at) VALUES(?,?,?,?,?,?,?,?,?,?,?,?,?)").bind(id, user.id, examId, target, mode, label, questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt)];
     for (const item of reviewed) batch.push(db.prepare("INSERT INTO responses(attempt_id,question_id,selected_index,is_correct,mark) VALUES(?,?,?,?,?)").bind(id, item.q.id, item.selected, item.isCorrect ? 1 : 0, item.mark));
     await db.batch(batch);
-    return reply(201, { attempt: { id, examId, label, target, mode, total: questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt, negativeMark: exam.negativeMark },
+    return reply(201, { attempt: { id, examId, label, target, mode, total: questions.length, correct, wrong, unanswered, scoreMarks, scorePercent, createdAt, negativeMark: mode === "common" ? 0 : exam.negativeMark },
       questions: reviewed.map(({ q, selected, isCorrect, mark }) => ({ ...publicQuestion(q), selectedIndex: selected,
         correctAnswerIndex: q.answer_index, isCorrect, mark, explanation: q.explanation, answerText: JSON.parse(q.options_json)[q.answer_index] })) });
   }

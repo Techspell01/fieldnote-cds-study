@@ -1,6 +1,6 @@
 # Fieldnote — Defence Exam Study Companion
 
-A free, original-question study website for CDS, IB ACIO Grade II, and Indian Navy SSC Officers preparation. It includes a Node.js local server with SQLite, a Cloudflare Workers deployment with durable D1 storage, a dated Daily GK workflow for CDS, topic analysis, and a private owner analytics dashboard.
+A free, original-question study website for CDS, IB ACIO Grade II, and Indian Navy SSC Officers preparation. It includes a Common Test for shared topics, a Navy SSB preparation guide, a Node.js local server with SQLite, a Cloudflare Workers deployment with durable D1 storage, source-linked Daily GK, topic analysis, and a private owner analytics dashboard.
 
 ## Run locally
 
@@ -16,7 +16,7 @@ The CDS bank contains 2,800 original practice questions across 14 topics. The IB
 
 The IB mixed practice follows the 2025 Tier-I scheme of 100 questions: 20 each in Current Affairs, General Studies, Numerical Aptitude, Reasoning / Logical Aptitude, and English. The app also links to descriptive Tier-II preparation sources. Confirm the next official notice before the 2027 cycle.
 
-The current Indian Navy SSC Officers notice does not describe a standalone written examination. That section contains original OIR-style and SSB preparation drills, naval awareness, and selection-stage notes; it does not present them as Navy SSC previous-paper questions or an official written score. Entry-specific notices and call-up instructions take precedence.
+The current Indian Navy SSC Officers notice does not describe a standalone written examination. That workspace contains original OIR-style drills and a dedicated SSB guide with PPDT picture practice, interview prompts, group discussion tips, naval awareness, and selection-stage notes. It does not present practice as Navy SSC previous-paper questions or an official written score. Entry-specific notices and call-up instructions take precedence.
 
 ## Student features
 
@@ -24,6 +24,8 @@ The current Indian Navy SSC Officers notice does not describe a standalone writt
 - Exam selector for CDS, IB ACIO Grade II, and Indian Navy SSC Officers, with separate dashboards and saved progress
 - IMA, INA, AFA, and OTA targets; Mathematics is hidden for OTA
 - Timed mixed and topic practice; CDS Daily GK sessions
+- A 40-question Common Test and topic drills across the 14 topics shared by all three question banks; attempts are saved to the selected exam's progress and have no negative marking
+- Navy SSB preparation with original PPDT practice scenes and timers, stage guidance, interview practice prompts, and group discussion motions
 - Exam-specific scoring: CDS uses −1/3, IB ACIO Tier-I uses −1/4, and Navy SSB drills have no official written-paper score
 - Answer explanations, original comprehension passages, progress history, and topic-level study recommendations
 - Exam-specific 2027 preparation outlooks that describe important syllabus areas, not exact predicted questions
@@ -57,7 +59,7 @@ To enable correct canonical URLs, `robots.txt`, and `sitemap.xml`, set `PUBLIC_B
 
 ## Owner visitor dashboard
 
-Open `/admin` and enter the private `CDS_ADMIN_TOKEN` value configured in `.env`. The dashboard shows unique browsers, page views, student accounts, completed sessions, and active question count. It also accepts an owner-uploaded JSON file for a reviewed Daily GK batch. Analytics uses a first-party random cookie and stores a salted hash, date, route, and view count; it does not store visitor IP addresses or use an advertising analytics service. Cookie deletion or another browser may count the same person as another visitor.
+Open `/admin` and enter the private `CDS_ADMIN_TOKEN` value configured in `.env`. The dashboard remembers this browser for up to one year with an HttpOnly cookie, so the token is not kept in browser storage or sent again by the page. The dashboard shows unique browsers, page views, student accounts, completed sessions, and active question count. It also accepts reviewed Daily GK batches. Analytics uses a first-party random cookie and stores a salted hash, date, route, and view count; it does not store visitor IP addresses or use an advertising analytics service. Cookie deletion or another browser may count the same person as another visitor.
 
 Create a private `.env` from `.env.example`. Keep `.env` secret and out of backups or public repositories. Set `CDS_ADMIN_TOKEN` and `CDS_ANALYTICS_SALT` to long, random values.
 
