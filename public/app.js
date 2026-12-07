@@ -7,9 +7,9 @@ const toast=document.getElementById("toast");
 const targetSelect=document.getElementById("targetSelect");
 const targetControl=document.getElementById("targetControl");
 const examSelect=document.getElementById("examSelect");
-let user=null,page="overview",authMode="login",activeSubject="All",lessonDetail=null,quiz=null,timer=null,lastResult=null,progressCache=null,lessonsCache=[],examsCache=null,ssbTimer=null,ssbRemaining=0,ssbPhase="idle",ppdtIndex=0;
-const PAPER_URL="https://www.upsc.gov.in/exam-documents/question-papers/";
-const KEY_URL="https://www.upsc.gov.in/exam-documents/answer-key/";
+let user=null,page="overview",authMode="login",activeSubject="All",lessonDetail=null,quiz=null,timer=null,lastResult=null,progressCache=null,lessonsCache=[],examsCache=null,examsLoad=null,ssbTimer=null,ssbRemaining=0,ssbPhase="idle",ppdtIndex=0,renderGeneration=0;
+const practiceDataCache=new Map(),practiceDataLoads=new Map(),practiceDataEpoch=new Map();
+const PRACTICE_CACHE_TTL=30000;
 const COMMON_TOPICS=["Vocabulary","Grammar","Sentence completion","Comprehension","Indian polity","Indian history","Indian geography","General science","Arithmetic","Ratio and proportion","Profit and loss","Time and work","Simple interest","Speed, time and distance"];
 const PPDT_SCENES=[
   {title:"Coastal community planning",description:"Several people are gathered beside a shoreline and a small boat. Observe the scene and create a practical, constructive story.",svg:'<svg viewBox="0 0 680 300" role="img" aria-label="Original practice illustration of people planning near a coast" style="width:100%;height:auto;border-radius:10px;background:#dce9e7"><rect width="680" height="155" fill="#dce9e7"/><circle cx="555" cy="55" r="26" fill="#e6c88f"/><path d="M0 145 Q110 112 210 145 T430 143 T680 137 V300 H0Z" fill="#a4c8c6"/><path d="M0 205 Q160 188 310 206 T680 202 V300 H0Z" fill="#709e9f"/><path d="M0 230 Q180 212 370 232 T680 222 V300 H0Z" fill="#d4c6a0"/><path d="M90 235 Q180 210 286 235 L250 260 H125Z" fill="#a46f4a"/><path d="M125 232 L160 207 L206 232" fill="#f4eee0"/><circle cx="375" cy="170" r="13" fill="#594c42"/><path d="M375 184 L369 222 L394 224 L386 184Z" fill="#4b6670"/><path d="M372 221 L359 256 M389 222 L405 251 M372 191 L349 209 M385 192 L404 206" stroke="#594c42" stroke-width="7" stroke-linecap="round"/><circle cx="456" cy="180" r="12" fill="#594c42"/><path d="M456 193 L449 226 L472 228 L468 194Z" fill="#b87550"/><path d="M452 225 L440 255 M468 226 L484 251 M451 201 L432 216 M468 200 L486 213" stroke="#594c42" stroke-width="7" stroke-linecap="round"/><path d="M300 142 Q330 119 360 142" fill="none" stroke="#657b73" stroke-width="5"/><rect x="290" y="142" width="70" height="28" rx="4" fill="#7c947c"/></svg>'},
@@ -19,6 +19,15 @@ const PPDT_SCENES=[
 
 function escapeHtml(value){return String(value==null?"":value).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]})}
 function showToast(message){toast.textContent=message;toast.classList.add("show");clearTimeout(showToast.timer);showToast.timer=setTimeout(function(){toast.classList.remove("show")},2500)}
+function showPageLoading(route,message){
+  const labels={overview:"Overview",daily:"Daily GK",practice:"Practice",common:"Common Test",ssb:"SSB preparation",study:"Study library",progress:"My progress",forecast:"Preparation outlook",papers:"Paper sources",result:"Session results"};
+  const title=labels[route]||"Study workspace";
+  const selectedExam=currentExam().label||(user&&user.examId==="navy-ssc"?"Indian Navy SSC Officers":user&&user.examId==="ib-acio"?"IB ACIO Grade II":"CDS");
+  setCrumb(title);
+  document.querySelectorAll(".nav button").forEach(function(button){button.classList.toggle("active",button.dataset.page===route)});
+  view.innerHTML='<div class="page-loading" role="status" aria-live="polite"><span class="loading-spinner" aria-hidden="true"></span><div><strong>'+escapeHtml(message||("Loading "+title+"…"))+'</strong><span>Preparing your '+escapeHtml(selectedExam)+' workspace</span></div></div>';
+}
+function renderIsCurrent(token,route){return token==null||(token===renderGeneration&&page===route)}
 async function api(path,options){
   options=options||{};
   const headers=Object.assign({"Accept":"application/json"},options.headers||{});
@@ -63,7 +72,7 @@ async function submitAuth(event){
   const button=event.currentTarget.querySelector("button[type=submit]");button.disabled=true;button.textContent=register?"Creating account…":"Signing in…";
   try{
     const response=await api(register?"/api/auth/register":"/api/auth/login",{method:"POST",body:body});
-    user=response.user;authScreen.innerHTML="";appShell.hidden=false;authScreen.classList.add("hidden");page="overview";await loadCommon();await renderPage();
+    user=response.user;authScreen.innerHTML="";appShell.hidden=false;authScreen.classList.add("hidden");page="overview";await renderPage();
   }catch(error){
     const node=document.getElementById("authError");node.hidden=false;node.textContent=error.message;
     button.disabled=false;button.textContent=register?"Create account":"Sign in";
@@ -93,11 +102,44 @@ function sortedLessons(){
     return av-bv;
   });
 }
+function invalidatePracticeCache(examId){
+  const keys=new Set([...practiceDataCache.keys(),...practiceDataLoads.keys()]);
+  keys.forEach(function(key){
+    if(!examId||key.startsWith(examId+"|")){
+      practiceDataEpoch.set(key,(practiceDataEpoch.get(key)||0)+1);
+      practiceDataCache.delete(key);
+      practiceDataLoads.delete(key);
+    }
+  });
+}
 async function loadCommon(){
-  if(!examsCache){const data=await api("/api/exams");examsCache=data.exams}
-  const examId=encodeURIComponent(user.examId||"cds");
-  const result=await Promise.all([api("/api/progress?examId="+examId),api("/api/lessons?examId="+examId)]);
-  progressCache=result[0];lessonsCache=result[1].lessons;
+  if(!examsCache){
+    if(!examsLoad)examsLoad=api("/api/exams").then(function(data){examsCache=data.exams}).finally(function(){examsLoad=null});
+    await examsLoad;
+  }
+  const examId=user&&user.examId||"cds",exam=(examsCache||[]).find(function(item){return item.id===examId});
+  const target=exam&&exam.targetAcademies&&user?user.target:"",key=examId+"|"+target;
+  let data=practiceDataCache.get(key),epoch=practiceDataEpoch.get(key)||0;
+  if(!data||Date.now()-data.loadedAt>PRACTICE_CACHE_TTL){
+    let request=practiceDataLoads.get(key);
+    if(!request){
+      const requestEpoch=epoch;
+      request=Promise.all([
+        api("/api/progress?examId="+encodeURIComponent(examId)),
+        api("/api/lessons?examId="+encodeURIComponent(examId)+(target?"&target="+encodeURIComponent(target):""))
+      ]).then(function(result){
+        const entry={progress:result[0],lessons:result[1].lessons,loadedAt:Date.now(),epoch:requestEpoch};
+        if((practiceDataEpoch.get(key)||0)===requestEpoch)practiceDataCache.set(key,entry);
+        return entry;
+      }).finally(function(){if(practiceDataLoads.get(key)===request)practiceDataLoads.delete(key)});
+      practiceDataLoads.set(key,request);
+    }
+    data=await request;
+  }
+  if(data.epoch!==(practiceDataEpoch.get(key)||0))return loadCommon();
+  if(user&&user.examId===examId&&(exam&&!exam.targetAcademies||user.target===target)){
+    progressCache=data.progress;lessonsCache=data.lessons;
+  }
 }
 function renderStat(label,value,foot,symbol){
   return '<article class="stat-card"><div class="stat-top"><span>'+label+'</span><span class="stat-symbol">'+symbol+'</span></div><div class="stat-value">'+value+'</div><div class="stat-foot">'+foot+'</div></article>';
@@ -116,8 +158,8 @@ function getRecommendations(){
   const notStarted=sorted.filter(function(l){const p=performanceFor(l.topic,l.subject);return !p||p.attempted===0});
   return practised.length?practised.slice(0,3):notStarted.slice(0,3);
 }
-async function renderOverview(){
-  const exam=currentExam();setCrumb("Overview");await loadCommon();
+async function renderOverview(token){
+  const exam=currentExam();setCrumb("Overview");await loadCommon();if(!renderIsCurrent(token,"overview"))return;
   const summary=progressCache.summary,recs=getRecommendations(),trend=progressCache.trend,patterns=progressCache.patterns;
   const bars=trend.map(function(item,i){const height=Math.max(2,Math.min(100,item.scorePercent));const day=new Intl.DateTimeFormat("en-IN",{weekday:"short"}).format(new Date(item.createdAt));return '<div class="chart-column"><div class="chart-bar '+(i===trend.length-1?"latest":"")+'" style="height:'+height+'%"></div><span class="chart-day">'+escapeHtml(day)+'</span></div>'}).join("");
   const readiness=summary.sessions?Math.max(0,Math.min(99,Math.round(summary.accuracy*.55+Math.max(0,summary.averageNet)*.45))):"--";
@@ -135,8 +177,8 @@ async function renderOverview(){
   '<div class="action-grid"><article class="action-card" data-action="start-mixed"><div class="action-icon">Q</div><div class="action-title">Mixed practice set</div><div class="action-desc">'+exam.mixedCount+' randomized questions with an exam-specific timer and scoring rule.</div><div class="action-link">Start practice &rarr;</div></article><article class="action-card" data-page="practice"><div class="action-icon">T</div><div class="action-title">Practise a topic</div><div class="action-desc">Choose a subject area and review explanations after your attempt.</div><div class="action-link">Browse topics &rarr;</div></article><article class="action-card" data-page="papers"><div class="action-icon">S</div><div class="action-title">Open paper sources</div><div class="action-desc">Open official notices, papers, and clearly labelled memory-based references.</div><div class="action-link">View references &rarr;</div></article><article class="action-card" data-page="common"><div class="action-icon">C</div><div class="action-title">Common Test</div><div class="action-desc">Take a 40-question practice set from topics shared across CDS, IB ACIO, and Navy banks.</div><div class="action-link">Open shared topics &rarr;</div></article>'+(exam.id==="navy-ssc"?'<article class="action-card" data-page="ssb"><div class="action-icon">S</div><div class="action-title">SSB preparation</div><div class="action-desc">Review the selection stages, practise PPDT, and prepare for group and interview tasks.</div><div class="action-link">Open SSB guide &rarr;</div></article>':'')+'</div>'+
   '<div class="footer-note">Practice supports preparation. Outlook topics are not guarantees of future questions or selection.</div>';
 }
-async function renderPractice(){
-  const exam=currentExam();setCrumb("Practice");await loadCommon();
+async function renderPractice(token){
+  const exam=currentExam();setCrumb("Practice");await loadCommon();if(!renderIsCurrent(token,"practice"))return;
   const subjects=["All"].concat([...new Set(lessonsCache.map(function(lesson){return lesson.subject}))]);
   const shown=lessonsCache.filter(function(lesson){return activeSubject==="All"||lesson.subject===activeSubject});
   view.innerHTML='<div class="page-head"><div><div class="eyebrow">Practice room &middot; '+escapeHtml(exam.label)+'</div><h1>Choose a focused session.</h1><p>Each topic has a 200-question bank. Practise up to 40 fresh questions at a time; mixed sets follow the selected exam format.</p></div><button class="button button-black" data-action="start-mixed">Start '+exam.mixedCount+'-question mixed set&nbsp; &rarr;</button></div>'+
@@ -144,8 +186,8 @@ async function renderPractice(){
   '<div class="panel" style="margin-bottom:12px"><div class="panel-heading"><div><div class="panel-title">Subject</div><div class="panel-sub">Choose a subject to filter its topics.</div></div></div><div class="filters">'+subjects.map(function(subject){return '<button class="filter '+(activeSubject===subject?"active":"")+'" data-subject="'+escapeHtml(subject)+'">'+escapeHtml(subject==="All"?"All subjects":subject)+'</button>'}).join("")+'</div></div>'+
   '<div class="topic-grid">'+shown.map(function(lesson){return topicCard(lesson,true)}).join("")+'</div>';
 }
-async function renderCommon(){
-  const exam=currentExam();setCrumb("Common Test");await loadCommon();
+async function renderCommon(token){
+  const exam=currentExam();setCrumb("Common Test");await loadCommon();if(!renderIsCurrent(token,"common"))return;
   const topics=lessonsCache.filter(function(lesson){return COMMON_TOPICS.includes(lesson.topic)});
   const subjects=[...new Set(topics.map(function(lesson){return lesson.subject}))];
   const topicCards=subjects.map(function(subject){
@@ -202,8 +244,8 @@ function runSsbTimer(phase){
   if(timerNode)paint();
   ssbTimer=setInterval(function(){ssbRemaining=Math.max(0,ssbRemaining-1);paint();if(ssbRemaining===0){clearInterval(ssbTimer);ssbTimer=null;ssbPhase="done";const node=document.getElementById("ssbTimer");if(node)node.textContent=phase==="observe"?"Observation complete":"Story time complete"}},1000);
 }
-async function renderStudy(){
-  const exam=currentExam();setCrumb("Study library");await loadCommon();
+async function renderStudy(token){
+  const exam=currentExam();setCrumb("Study library");await loadCommon();if(!renderIsCurrent(token,"study"))return;
   const subjects=["All"].concat([...new Set(lessonsCache.map(function(lesson){return lesson.subject}))]);
   const shown=lessonsCache.filter(function(lesson){return activeSubject==="All"||lesson.subject===activeSubject});
   if(lessonDetail){renderLesson(lessonDetail);return}
@@ -214,8 +256,8 @@ async function renderStudy(){
 function renderLesson(lesson){
   view.innerHTML='<div class="lesson-view"><button class="back-button" data-action="back-study">&larr; Back to study library</button><div class="lesson-hero"><div class="eyebrow">'+escapeHtml(lesson.subject)+' &middot; '+escapeHtml(lesson.time)+'</div><h2>'+escapeHtml(lesson.topic)+'</h2><p>'+escapeHtml(lesson.intro)+'</p></div><article class="lesson-block"><h3>What to remember</h3><ul>'+lesson.points.map(function(point){return '<li>'+escapeHtml(point)+'</li>'}).join("")+'</ul></article><article class="lesson-block"><h3>Worked example</h3><p>Use the concept in a short exam-style situation.</p><div class="example-box">'+escapeHtml(lesson.example)+'</div></article><article class="lesson-block"><h3>Practise this topic</h3><p>Your result updates progress in the selected exam and suggested study order.</p><button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Start 40-question topic set&nbsp; &rarr;</button></article></div>';
 }
-async function renderProgress(){
-  const exam=currentExam();setCrumb("My progress");await loadCommon();
+async function renderProgress(token){
+  const exam=currentExam();setCrumb("My progress");await loadCommon();if(!renderIsCurrent(token,"progress"))return;
   const summary=progressCache.summary,topics=lessonsCache.map(function(lesson){const p=performanceFor(lesson.topic,lesson.subject);return{lesson:lesson,progress:p}}).sort(function(a,b){const aa=!a.progress||!a.progress.attempted?-1:a.progress.accuracy,bb=!b.progress||!b.progress.attempted?-1:b.progress.accuracy;return aa-bb});
   const rows=topics.map(function(item){const p=item.progress,accuracy=p&&p.attempted?p.accuracy:null;return '<tr><td>'+escapeHtml(item.lesson.topic)+'</td><td>'+escapeHtml(item.lesson.subject)+'</td><td>'+escapeHtml(accuracy==null?"Not practised":accuracy+"%")+'</td><td>'+escapeHtml(p?p.attempted:0)+'</td><td>'+escapeHtml(topicPriority(item.lesson.topic,item.lesson.subject))+'</td></tr>'}).join("");
   const recent=progressCache.recent.length?progressCache.recent.map(function(attempt){return '<article class="review-item"><div class="review-top"><span>'+escapeHtml(attempt.label)+'</span><time>'+new Date(attempt.createdAt).toLocaleDateString("en-IN")+'</time></div><div style="display:flex;justify-content:space-between;align-items:center;margin-top:6px"><strong style="font-size:15px">'+Number(attempt.scorePercent).toFixed(1)+'%</strong><span style="font-size:8px;color:#777">'+attempt.correct+'/'+attempt.total+' correct &middot; '+attempt.wrong+' wrong &middot; '+attempt.unanswered+' skipped</span></div></article>'}).join(""):'<div class="empty-state"><strong>No saved sessions yet</strong>Complete a set to see your attempt history here.</div>';
@@ -225,8 +267,8 @@ async function renderProgress(){
   '<div class="columns"><article class="panel"><div class="panel-heading"><div><div class="panel-title">Topic performance</div><div class="panel-sub">Correct answers per attempted question. Unseen topics are not scored.</div></div></div><div style="overflow:auto"><table class="data-table"><thead><tr><th>Topic</th><th>Subject</th><th>Accuracy</th><th>Questions</th><th>Priority</th></tr></thead><tbody>'+rows+'</tbody></table></div></article><article class="panel"><div class="panel-heading"><div><div class="panel-title">Recent sessions</div><div class="panel-sub">Latest completed '+escapeHtml(exam.label)+' practice</div></div></div>'+recent+'</article></div>'+
   '<div class="footer-note">Account deletion permanently removes this account and its attempts from this server. Exam progress is tracked separately.</div>';
 }
-async function renderForecast(){
-  const exam=currentExam();setCrumb(exam.forecastTitle);await loadCommon();
+async function renderForecast(token){
+  const exam=currentExam();setCrumb(exam.forecastTitle);await loadCommon();if(!renderIsCurrent(token,"forecast"))return;
   if(exam.id!=="cds"){
     const groups=[...new Set(exam.outlook.map(function(item){return item.subject}))].map(function(subject){
       const items=exam.outlook.filter(function(item){return item.subject===subject});
@@ -282,9 +324,10 @@ function renderQuiz(){
   const map=quiz.questions.map(function(item,i){return '<button class="question-num '+(quiz.answers[i]!=null?"answered ":"")+(quiz.index===i?"current ":"")+(quiz.flags[i]?"flagged":"")+'" data-question="'+i+'" aria-label="Question '+(i+1)+'">'+(i+1)+'</button>'}).join("");
   view.innerHTML='<div class="page-head"><div><div class="eyebrow">'+escapeHtml(quiz.label)+'</div><h1>Take your time. Check your reasoning.</h1><p>'+scoring+'</p></div><button class="button button-white" data-action="quit-quiz">Exit session</button></div><div class="quiz-layout"><article class="quiz-card" data-current-question="'+escapeHtml(q.id)+'"><div class="quiz-head"><div class="quiz-meta"><strong>'+escapeHtml(q.subject)+' &middot; '+escapeHtml(q.topic)+'</strong>Question '+(quiz.index+1)+' of '+quiz.questions.length+' &middot; '+escapeHtml(q.sourceName)+'</div><div class="timer '+(left<60?"warning":"")+'" id="timer">&#9686; &nbsp;'+mm+':'+ss+'</div></div>'+(q.passage?'<section class="reading-passage"><div class="eyebrow">Read the passage</div><p>'+escapeHtml(q.passage)+'</p></section>':'')+'<div class="question-meta">'+escapeHtml(q.concept||q.topic)+' &middot; '+escapeHtml(q.difficulty||"Core")+'</div><h2 class="question-text">'+escapeHtml(q.prompt)+'</h2><div class="options">'+q.options.map(function(option,i){return '<button class="option '+(quiz.answers[quiz.index]===i?"selected":"")+'" data-answer="'+i+'"><span class="option-key">'+letters[i]+'</span><span>'+escapeHtml(option)+'</span></button>'}).join("")+'</div><div class="quiz-controls"><button class="button button-white" data-action="previous" '+(quiz.index===0?"disabled":"")+'>&larr; Previous</button><div class="control-group"><button class="button button-white" data-action="flag">'+(quiz.flags[quiz.index]?"Unmark review":"Mark for review")+'</button><button class="button button-black" data-action="next">'+(quiz.index===quiz.questions.length-1?"Review & submit":"Next question &rarr;")+'</button></div></div></article><aside class="quiz-nav"><h3>Question navigator</h3><p>Select a question or mark it to return before submitting.</p><div class="question-map">'+map+'</div><div class="legend"><span><i></i>Answered</span><span><i class="current"></i>Current</span><span><i class="flagged"></i>Review</span></div><button class="button button-black" style="width:100%;margin-top:14px" data-action="submit-quiz">Submit session</button></aside></div>';
 }
-async function renderDailyGK(){
+async function renderDailyGK(token){
   setCrumb("Daily GK");
   const data=await api("/api/daily-gk?examId="+encodeURIComponent(currentExam().id));
+  if(!renderIsCurrent(token,"daily"))return;
   if(!data.date){view.innerHTML='<div class="empty-state"><strong>No Daily GK set is available yet</strong>A reviewed question batch will appear here when it is published.</div>';return}
   const date=new Date(data.date+"T12:00:00");
   const formatted=new Intl.DateTimeFormat("en-IN",{weekday:"long",day:"numeric",month:"long",year:"numeric"}).format(date);
@@ -334,7 +377,7 @@ async function submitQuiz(auto){
   quiz.answers.forEach(function(answer,i){payload.answers[quiz.questions[i].id]=answer});
   try{
     const result=await api("/api/attempts",{method:"POST",body:payload});
-    lastResult=result;quiz=null;page="result";trackPage("result");await renderResult();if(auto)showToast("Time is up. Your answers have been submitted.");
+    invalidatePracticeCache(quiz.examId);lastResult=result;quiz=null;page="result";trackPage("result");await renderResult();if(auto)showToast("Time is up. Your answers have been submitted.");
   }catch(error){startTimer();showToast("Your answers were not saved: "+error.message)}
 }
 async function renderResult(){
@@ -347,28 +390,33 @@ async function renderResult(){
 }
 async function renderPage(){
   if(!user){showAuth();return}
+  const token=++renderGeneration,route=page;
+  showPageLoading(route);
+  appShell.hidden=false;authScreen.classList.add("hidden");
   try{
-    if(!examsCache){const data=await api("/api/exams");examsCache=data.exams}
-    targetSelect.disabled=page==="quiz";examSelect.disabled=page==="quiz";
-    appShell.hidden=false;authScreen.classList.add("hidden");updateAccountUI();
-    if(page==="overview")await renderOverview();
-    else if(page==="daily")await renderDailyGK();
-    else if(page==="practice")await renderPractice();
-    else if(page==="common")await renderCommon();
-    else if(page==="ssb")await renderSsb();
-    else if(page==="study")await renderStudy();
-    else if(page==="progress")await renderProgress();
-    else if(page==="forecast")await renderForecast();
-    else if(page==="papers")await renderPapers();
-    else if(page==="quiz")renderQuiz();
-    else if(page==="result")await renderResult();
+    if(!examsCache){if(!examsLoad)examsLoad=api("/api/exams").then(function(data){examsCache=data.exams}).finally(function(){examsLoad=null});await examsLoad}
+    if(!renderIsCurrent(token,route))return;
+    targetSelect.disabled=route==="quiz";examSelect.disabled=route==="quiz";updateAccountUI();
+    if(route==="overview")await renderOverview(token);
+    else if(route==="daily")await renderDailyGK(token);
+    else if(route==="practice")await renderPractice(token);
+    else if(route==="common")await renderCommon(token);
+    else if(route==="ssb")await renderSsb();
+    else if(route==="study")await renderStudy(token);
+    else if(route==="progress")await renderProgress(token);
+    else if(route==="forecast")await renderForecast(token);
+    else if(route==="papers")await renderPapers();
+    else if(route==="quiz")renderQuiz();
+    else if(route==="result")await renderResult();
+    if(!renderIsCurrent(token,route))return;
     document.querySelectorAll(".nav button").forEach(function(button){button.classList.toggle("active",button.dataset.page===page)});
-  }catch(error){if(error.status===401){user=null;showAuth()}else{view.innerHTML='<div class="empty-state"><strong>Something went wrong</strong>'+escapeHtml(error.message)+'<div style="margin-top:10px"><button class="button button-white" data-action="retry">Try again</button></div></div>'}}
+  }catch(error){if(!renderIsCurrent(token,route))return;if(error.status===401){user=null;progressCache=null;lessonsCache=[];invalidatePracticeCache();showAuth()}else{view.innerHTML='<div class="empty-state"><strong>Something went wrong</strong>'+escapeHtml(error.message)+'<div style="margin-top:10px"><button class="button button-white" data-action="retry">Try again</button></div></div>'}}
 }
 function navigate(next){
   if(quiz&&next!=="quiz"&&!confirm("Leave this session? Current answers will be lost."))return;
   if(quiz&&next!=="quiz"){stopTimer();quiz=null}
   if(next!=="ssb"&&ssbTimer){clearInterval(ssbTimer);ssbTimer=null;ssbPhase="idle"}
+  if(next===page)return;
   lessonDetail=null;page=next;trackPage(next);renderPage();
 }
 document.addEventListener("click",async function(event){
@@ -400,9 +448,9 @@ document.addEventListener("click",async function(event){
     case"flag":if(quiz){quiz.flags[quiz.index]=!quiz.flags[quiz.index];renderQuiz()}break;
     case"submit-quiz":if(quiz&&confirm("Submit now? Unanswered questions receive no penalty."))await submitQuiz(false);break;
     case"quit-quiz":if(quiz&&confirm("Exit this session? Current answers will be lost.")){stopTimer();quiz=null;page="practice";await renderPage()}break;
-    case"logout":if(confirm("Sign out of Fieldnote?")){await api("/api/auth/logout",{method:"POST",body:{}});user=null;progressCache=null;showAuth()}break;
-    case"retry":await renderPage();break;
-    case"delete-account":if(confirm("Permanently delete this account and all saved attempts? This cannot be undone.")){await api("/api/account",{method:"DELETE"});user=null;showAuth();showToast("Account and study history deleted.")}break;
+    case"logout":if(confirm("Sign out of Fieldnote?")){await api("/api/auth/logout",{method:"POST",body:{}});user=null;progressCache=null;lessonsCache=[];invalidatePracticeCache();showAuth()}break;
+    case"retry":showPageLoading(page,"Retrying "+page+"…");await renderPage();break;
+    case"delete-account":if(confirm("Permanently delete this account and all saved attempts? This cannot be undone.")){await api("/api/account",{method:"DELETE"});user=null;progressCache=null;lessonsCache=[];invalidatePracticeCache();showAuth();showToast("Account and study history deleted.")}break;
   }
 });
 document.addEventListener("keydown",function(event){
@@ -413,13 +461,17 @@ document.addEventListener("keydown",function(event){
 });
 targetSelect.addEventListener("change",async function(){
   const old=user.target,target=targetSelect.value;
-  try{const result=await api("/api/me",{method:"PATCH",body:{target:target}});user=result.user;activeSubject="All";lessonsCache=[];await renderPage();showToast("Target updated.")}
-  catch(error){targetSelect.value=old;showToast(error.message)}
+  const token=++renderGeneration;targetSelect.disabled=true;showPageLoading(page,"Updating your target…");
+  try{const result=await api("/api/me",{method:"PATCH",body:{target:target}});user=result.user;activeSubject="All";lessonsCache=[];invalidatePracticeCache(user.examId);await renderPage();showToast("Target updated.")}
+  catch(error){targetSelect.value=old;showToast(error.message);if(token===renderGeneration)await renderPage()}
+  finally{targetSelect.disabled=page==="quiz"}
 });
 examSelect.addEventListener("change",async function(){
   const old=user.examId,examId=examSelect.value;
+  const token=++renderGeneration,exam=(examsCache||[]).find(function(item){return item.id===examId});examSelect.disabled=true;showPageLoading("overview","Switching to "+(exam?exam.label:"your exam")+"…");
   try{const result=await api("/api/me",{method:"PATCH",body:{examId:examId}});user=result.user;activeSubject="All";lessonDetail=null;progressCache=null;lessonsCache=[];page="overview";trackPage("overview");await renderPage();showToast("Exam workspace updated.")}
-  catch(error){examSelect.value=old;showToast(error.message)}
+  catch(error){examSelect.value=old;showToast(error.message);if(token===renderGeneration)await renderPage()}
+  finally{examSelect.disabled=page==="quiz"}
 });
 async function boot(){
   trackPage("overview");

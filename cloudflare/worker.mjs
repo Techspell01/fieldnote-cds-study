@@ -125,10 +125,6 @@ function rateLimited(request) {
   recent.push(now); attemptsByClient.set(key, recent);
   return recent.length > AUTH_LIMIT;
 }
-function isAdmin(request, env) {
-  const supplied = request.headers.get("X-Admin-Token");
-  return Boolean(env.CDS_ADMIN_TOKEN && supplied && safeEqual(supplied, env.CDS_ADMIN_TOKEN));
-}
 async function signedInUser(request, db) {
   const token = cookie(request, SESSION_COOKIE);
   if (!token) return null;
@@ -228,19 +224,6 @@ async function getProgress(db, userId, examId) {
       netPercent: t.total ? Math.round(t.netMarks / t.total * 100) : 0 })),
      recent, trend: trend.reverse(), patterns: await getPatterns(db,examId) };
 }
-
-const papersList = [
-  { name: "UPSC previous question papers", url: "https://www.upsc.gov.in/exam-documents/question-papers/", description: "Official CDS and other examination papers. Open on UPSC; Fieldnote does not republish paper text without permission." },
-  { name: "UPSC CDS I 2027 notification", url: "https://upsc.gov.in/uploads/2026/09/Notif-CDSE-I-27-Engl-02122027.pdf", description: "Official scheme, academy-specific papers, syllabus, and exam information for CDS I 2027." },
-  { name: "UPSC answer keys", url: "https://www.upsc.gov.in/exam-documents/answer-key/", description: "Official answer key archive. Match the paper series when reviewing a key." },
-  { name: "UPSC website reuse policy", url: "https://upsc.gov.in/website-policies/", description: "Check the current permission requirements before importing UPSC or third-party question text." },
-  { name: "UnlockIAS CDS solved papers", url: "https://www.unlockias.in/upsc-other-exam-pyq/cds-pyq", description: "Independent solved papers and explanations. Some answers are derived rather than from an official key; cross-check when possible." },
-  { name: "Testbook CDS previous papers", url: "https://testbook.com/cds/previous-year-papers", description: "External solved-paper resource. Open on Testbook; its content is not copied into Fieldnote." },
-  { name: "Cavalier CDS solved papers", url: "https://www.cavalier.in/cds-pyq/", description: "External solved-paper resource and explanations. Open on Cavalier." },
-  { name: "CDS paper pattern analysis", url: "https://cdsexamanalysis.vercel.app/", description: "Independent analysis of recent CDS papers with topic trends and sample-size notes. Not an official UPSC prediction." },
-  { name: "CDS General Knowledge weightage analysis", url: "https://defencedirecteducation.com/2026/11/17/cds-gk-topic-wise-weightage/", description: "An independent topic count from ten recent official GK papers; topic tagging is approximate." },
-  { name: "CDS topic-wise previous-paper summaries", url: "https://previousyearquestions.app/cds/topics/", description: "Topic summaries with links to official papers. Read the official PDF for the complete paper." }
-];
 
 async function importQuestions(request, env, daily) {
   if (!validAdminToken(request, env)) return fail(403, "Valid admin token required.");

@@ -78,6 +78,12 @@ a{color:inherit}
 .text-button:hover{text-decoration:underline}
 .empty-state{padding:23px 13px;text-align:center;color:#777;font-size:10px}
 .empty-state strong{display:block;color:#222;font-size:12px;margin-bottom:4px}
+.page-loading{min-height:220px;display:flex;align-items:center;justify-content:center;gap:12px;color:#222}
+.page-loading>div{display:grid;gap:4px}
+.page-loading strong{font-size:12px}
+.page-loading>div span{font-size:9px;color:#777}
+.loading-spinner{display:inline-block;width:20px;height:20px;flex:0 0 20px;border:2px solid #d7d7d7;border-top-color:#171717;border-radius:50%;animation:fieldnote-spin .75s linear infinite}
+@keyframes fieldnote-spin{to{transform:rotate(360deg)}}
 .chart{height:112px;border-bottom:1px solid #e8e8e8;background:repeating-linear-gradient(to bottom,transparent 0,transparent 27px,#f0f0f0 28px,#f0f0f0 29px);display:flex;align-items:flex-end;justify-content:space-around;gap:9px;padding:0 5px}
 .chart-column{height:100%;flex:1;display:flex;flex-direction:column;justify-content:flex-end;align-items:center;gap:6px}
 .chart-bar{width:min(28px,80%);min-height:3px;background:#a7a7a7;border-radius:4px 4px 0 0}
@@ -201,6 +207,10 @@ a{color:inherit}
 .form-field input{width:100%;height:38px;border:1px solid #d9d9d9;border-radius:8px;padding:0 10px;background:white;color:#111;font-size:11px}
 .form-hint{font-size:8px;color:#777;line-height:1.5}
 .auth-screen{min-height:100vh;background:#111;color:white;display:grid;grid-template-columns:minmax(0,1.05fr) minmax(360px,.95fr);align-items:stretch}
+.startup-loading{grid-column:1/-1;min-height:100vh;display:flex;align-items:center;justify-content:center;gap:12px;background:#f3f3f2;color:#111;text-align:left}
+.startup-loading-copy{display:grid;gap:5px}
+.startup-loading-copy strong{font-size:10px;letter-spacing:.14em}
+.startup-loading-copy span{font-size:9px;color:#777}
 .auth-intro{padding:clamp(28px,6vw,88px);display:flex;flex-direction:column;justify-content:space-between;position:relative;overflow:hidden}
 .auth-intro:before{content:"";position:absolute;width:620px;height:620px;left:-220px;bottom:-430px;border:1px solid #353535;border-radius:50%;box-shadow:0 0 0 35px #181818,0 0 0 70px #151515}
 .auth-brand{display:flex;align-items:center;gap:10px;position:relative;z-index:1}
