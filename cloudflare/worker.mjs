@@ -416,9 +416,10 @@ async function api(request, env, url) {
     let selected = mixed ? selectionResults.slice(2).flatMap((result) => result.results || []) : (selectionResults[2].results || []);
     selected = [...new Map(selected.map((row) => [row.id,row])).values()];
     if (selected.length < count) {
-      const selectedIds = selected.map((row) => row.id), exclusion = selectedIds.length ? " AND id NOT IN (" + selectedIds.map(() => "?").join(",") + ")" : "";
-      const fallback = await db.prepare("SELECT id FROM questions" + filter + unseenClause + exclusion + " ORDER BY RANDOM() LIMIT ?").bind(...binds,user.id,...selectedIds,count-selected.length).all();
-      selected.push(...(fallback.results || []));
+      // Exclude already-picked ids in JS: binding up to 99 ids would pass D1's 100-parameter limit.
+      const selectedIds = new Set(selected.map((row) => row.id));
+      const fallback = await db.prepare("SELECT id FROM questions" + filter + unseenClause + " ORDER BY RANDOM() LIMIT ?").bind(...binds,user.id,count+selectedIds.size).all();
+      selected.push(...(fallback.results || []).filter((row) => !selectedIds.has(row.id)).slice(0,count-selected.length));
     }
     selected = shuffle(selected);
     const time = new Date().toISOString();
@@ -432,7 +433,7 @@ async function api(request, env, url) {
       const byId = new Map((fullResult.results || []).map((row) => [row.id, row]));
       chosen = ids.map((id) => byId.get(id)).filter(Boolean);
     }
-    return reply(200, { questions: chosen.map(publicQuestion), target, examId, requested: count, available: rows.length, unseen: fresh.length });
+    return reply(200, { questions: chosen.map(publicQuestion), target, examId, requested: count, available, unseen });
   }
   if (path === "/api/attempts" && method === "POST") {
     if (!user) return fail(401, "Sign in to continue.");
