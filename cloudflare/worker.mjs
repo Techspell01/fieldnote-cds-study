@@ -178,8 +178,13 @@ function saveQuestion(db, q) {
     q.answerIndex, q.explanation, q.difficulty, q.sourceType, q.sourceName, q.sourceUrl, q.rightsStatus,
     q.paperYear, q.paperSession, q.paperSeries, q.dailyDate, new Date().toISOString());
 }
+function patternsStatement(db, examId) {
+  return db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE exam_id=? AND active=1 AND paper_year IS NOT NULL AND paper_year<2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").bind(examId);
+}
 async function getPatterns(db, examId) {
-  const rows = (await db.prepare("SELECT topic,subject,paper_year,paper_session,COUNT(*) AS questions FROM questions WHERE exam_id=? AND active=1 AND paper_year IS NOT NULL AND paper_year<2027 AND paper_session IS NOT NULL AND rights_status IN ('licensed','permission_granted') GROUP BY topic,subject,paper_year,paper_session ORDER BY paper_year DESC,paper_session DESC").bind(examId).all()).results || [];
+  return buildPatterns((await patternsStatement(db, examId).all()).results || []);
+}
+function buildPatterns(rows) {
   const papers = new Map(), topics = new Map(), years = new Set();
   let latestYear = null;
   for (const row of rows) {
@@ -211,10 +216,16 @@ async function getPatterns(db, examId) {
   return { ready, papers: paperCount, years: years.size, latestYear, recentWindow: 5, topics: ranked };
 }
 async function getProgress(db, userId, examId) {
-  const summary = await db.prepare("SELECT COUNT(*) AS sessions,COALESCE(SUM(total_questions),0) AS totalQuestions,COALESCE(SUM(correct_count),0) AS correct,COALESCE(SUM(wrong_count),0) AS wrong,COALESCE(SUM(unanswered_count),0) AS unanswered,COALESCE(AVG(score_percent),0) AS averageNet FROM attempts WHERE user_id=? AND exam_id=?").bind(userId,examId).first();
-  const topics = (await db.prepare("SELECT q.topic,q.subject,COUNT(*) AS total,SUM(CASE WHEN r.selected_index IS NOT NULL THEN 1 ELSE 0 END) AS attempted,SUM(CASE WHEN r.is_correct=1 THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.selected_index IS NOT NULL AND r.is_correct=0 THEN 1 ELSE 0 END) AS wrong,SUM(r.mark) AS netMarks FROM responses r JOIN attempts a ON a.id=r.attempt_id JOIN questions q ON q.id=r.question_id WHERE a.user_id=? AND a.exam_id=? AND q.exam_id=? GROUP BY q.subject,q.topic").bind(userId,examId,examId).all()).results || [];
-  const recent = (await db.prepare("SELECT id,label,target,total_questions AS total,correct_count AS correct,wrong_count AS wrong,unanswered_count AS unanswered,score_percent AS scorePercent,created_at AS createdAt FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 8").bind(userId,examId).all()).results || [];
-  const trend = (await db.prepare("SELECT score_percent AS scorePercent,created_at AS createdAt,label FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 7").bind(userId,examId).all()).results || [];
+  // One D1 round trip instead of five: each sequential query cost a network hop to the database.
+  const [summaryResult, topicsResult, recentResult, trendResult, patternResult] = await db.batch([
+    db.prepare("SELECT COUNT(*) AS sessions,COALESCE(SUM(total_questions),0) AS totalQuestions,COALESCE(SUM(correct_count),0) AS correct,COALESCE(SUM(wrong_count),0) AS wrong,COALESCE(SUM(unanswered_count),0) AS unanswered,COALESCE(AVG(score_percent),0) AS averageNet FROM attempts WHERE user_id=? AND exam_id=?").bind(userId,examId),
+    db.prepare("SELECT q.topic,q.subject,COUNT(*) AS total,SUM(CASE WHEN r.selected_index IS NOT NULL THEN 1 ELSE 0 END) AS attempted,SUM(CASE WHEN r.is_correct=1 THEN 1 ELSE 0 END) AS correct,SUM(CASE WHEN r.selected_index IS NOT NULL AND r.is_correct=0 THEN 1 ELSE 0 END) AS wrong,SUM(r.mark) AS netMarks FROM responses r JOIN attempts a ON a.id=r.attempt_id JOIN questions q ON q.id=r.question_id WHERE a.user_id=? AND a.exam_id=? AND q.exam_id=? GROUP BY q.subject,q.topic").bind(userId,examId,examId),
+    db.prepare("SELECT id,label,target,total_questions AS total,correct_count AS correct,wrong_count AS wrong,unanswered_count AS unanswered,score_percent AS scorePercent,created_at AS createdAt FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 8").bind(userId,examId),
+    db.prepare("SELECT score_percent AS scorePercent,created_at AS createdAt,label FROM attempts WHERE user_id=? AND exam_id=? ORDER BY created_at DESC LIMIT 7").bind(userId,examId),
+    patternsStatement(db, examId)
+  ]);
+  const summary = summaryResult.results[0];
+  const topics = topicsResult.results || [], recent = recentResult.results || [], trend = trendResult.results || [];
   const attempted = summary.correct + summary.wrong;
   return { summary: { sessions: summary.sessions, totalQuestions: summary.totalQuestions, correct: summary.correct,
     wrong: summary.wrong, unanswered: summary.unanswered, accuracy: attempted ? Math.round(summary.correct / attempted * 100) : null,
@@ -222,7 +233,7 @@ async function getProgress(db, userId, examId) {
     topics: topics.map((t) => ({ topic: t.topic, subject: t.subject, total: t.total, attempted: t.attempted,
       correct: t.correct, wrong: t.wrong, accuracy: t.attempted ? Math.round(t.correct / t.attempted * 100) : null,
       netPercent: t.total ? Math.round(t.netMarks / t.total * 100) : 0 })),
-     recent, trend: trend.reverse(), patterns: await getPatterns(db,examId) };
+     recent, trend: trend.reverse(), patterns: buildPatterns(patternResult.results || []) };
 }
 
 async function importQuestions(request, env, daily) {
@@ -382,9 +393,14 @@ async function api(request, env, url) {
     if (subject) { clauses.push("subject=?"); binds.push(subject); }
     if (topic) { clauses.push("topic=?"); binds.push(topic); }
     if (common) { clauses.push("topic IN (" + COMMON_TOPICS.map(() => "?").join(",") + ")"); binds.push(...COMMON_TOPICS); }
-    const rows = (await db.prepare("SELECT * FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id").bind(...binds).all()).results || [];
-    if (requested === null) return reply(200, { questions: rows.map(publicQuestion), target, examId });
-    const exposed = (await db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").bind(user.id).all()).results || [];
+    const where = " FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id";
+    if (requested === null) return reply(200, { questions: ((await db.prepare("SELECT *" + where).bind(...binds).all()).results || []).map(publicQuestion), target, examId });
+    // Pick from ids only; full rows (explanations, passages) are fetched just for the chosen questions.
+    const [candidateResult, exposedResult] = await db.batch([
+      db.prepare("SELECT id,subject" + where).bind(...binds),
+      db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").bind(user.id)
+    ]);
+    const rows = candidateResult.results || [], exposed = exposedResult.results || [];
     const seen = new Set(exposed.map((row) => row.question_id)), fresh = rows.filter((row) => !seen.has(row.id));
     for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]]; }
     const count = Number(requested); let selected;
@@ -395,8 +411,17 @@ async function api(request, env, url) {
       selected = shuffle(selected);
     } else selected = fresh.slice(0,count);
     const time = new Date().toISOString();
-    if (selected.length) await db.batch(selected.map((q) => db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)").bind(user.id, q.id, time)));
-    return reply(200, { questions: selected.map(publicQuestion), target, examId, requested: count, available: rows.length, unseen: fresh.length });
+    let chosen = [];
+    if (selected.length) {
+      const ids = selected.map((q) => q.id);
+      const [fullResult] = await db.batch([
+        db.prepare("SELECT * FROM questions WHERE id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids),
+        ...ids.map((id) => db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)").bind(user.id, id, time))
+      ]);
+      const byId = new Map((fullResult.results || []).map((row) => [row.id, row]));
+      chosen = ids.map((id) => byId.get(id)).filter(Boolean);
+    }
+    return reply(200, { questions: chosen.map(publicQuestion), target, examId, requested: count, available: rows.length, unseen: fresh.length });
   }
   if (path === "/api/attempts" && method === "POST") {
     if (!user) return fail(401, "Sign in to continue.");
