@@ -1,6 +1,9 @@
 import lessons from "../content/lessons.json" with { type: "json" };
-import exams from "../content/exams.json" with { type: "json" };
+import commonExams from "../content/exams.json" with { type: "json" };
+import keralaSiExams from "../content/kerala-si-exams.json" with { type: "json" };
+import keralaSiLessons from "../content/kerala-si-lessons.json" with { type: "json" };
 
+const exams = [...commonExams, ...keralaSiExams];
 const examById = new Map(exams.map((exam) => [exam.id, exam]));
 
 const SESSION_COOKIE = "fieldnote_session";
@@ -92,13 +95,14 @@ function targetValid(value) { return value === "IMA" || value === "OTA"; }
 function examValid(value) { return typeof value === "string" && examById.has(value); }
 function activeExamId(value, user) {
   const examId = value || user.examId || "cds";
-  if (!examValid(examId)) throw Object.assign(new Error("Choose CDS, IB ACIO Grade II, or Indian Navy SSC Officers."), { status: 400 });
+  if (!examValid(examId)) throw Object.assign(new Error("Choose an exam workspace from the exam selector."), { status: 400 });
   if (examId !== user.examId) throw Object.assign(new Error("Select this exam in your workspace before opening its content."), { status: 400 });
   return examId;
 }
 function lessonCatalog(examId) {
   const exam = examById.get(examId);
   if (!exam) return [];
+  if (exam.replaceCommonLessons) return keralaSiLessons[examId] || [];
   return lessons.map((item) => ({ ...item, subject: exam.commonSubjectMap[item.subject] || item.subject,
     topic: examId !== "cds" && item.topic === "Modern history" ? "Indian history" : item.topic })).concat(exam.extraLessons || []);
 }
@@ -393,23 +397,30 @@ async function api(request, env, url) {
     if (subject) { clauses.push("subject=?"); binds.push(subject); }
     if (topic) { clauses.push("topic=?"); binds.push(topic); }
     if (common) { clauses.push("topic IN (" + COMMON_TOPICS.map(() => "?").join(",") + ")"); binds.push(...COMMON_TOPICS); }
-    const where = " FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id";
-    if (requested === null) return reply(200, { questions: ((await db.prepare("SELECT *" + where).bind(...binds).all()).results || []).map(publicQuestion), target, examId });
-    // Pick from ids only; full rows (explanations, passages) are fetched just for the chosen questions.
-    const [candidateResult, exposedResult] = await db.batch([
-      db.prepare("SELECT id,subject" + where).bind(...binds),
-      db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").bind(user.id)
-    ]);
-    const rows = candidateResult.results || [], exposed = exposedResult.results || [];
-    const seen = new Set(exposed.map((row) => row.question_id)), fresh = rows.filter((row) => !seen.has(row.id));
-    for (let i = fresh.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [fresh[i], fresh[j]] = [fresh[j], fresh[i]]; }
-    const count = Number(requested); let selected;
-    if (!common && topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
-      selected = [];
-      for (const section of exam.sections) selected.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
-      if (selected.length < count) { const selectedIds = new Set(selected.map((row) => row.id)); selected.push(...fresh.filter((row) => !selectedIds.has(row.id)).slice(0,count-selected.length)); }
-      selected = shuffle(selected);
-    } else selected = fresh.slice(0,count);
+    const filter = " WHERE " + clauses.join(" AND ");
+    if (requested === null) return reply(200, { questions: ((await db.prepare("SELECT * FROM questions" + filter + " ORDER BY subject,topic,id").bind(...binds).all()).results || []).map(publicQuestion), target, examId });
+    const count = Number(requested), unseenClause = " AND NOT EXISTS (SELECT 1 FROM question_exposures e WHERE e.user_id=? AND e.question_id=questions.id)";
+    const mixed = !common && topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length;
+    const statements = [
+      db.prepare("SELECT COUNT(*) AS n FROM questions" + filter).bind(...binds),
+      db.prepare("SELECT COUNT(*) AS n FROM questions" + filter + unseenClause).bind(...binds,user.id)
+    ];
+    if (mixed) {
+      for (const section of exam.sections) {
+        const sectionFilter = [...clauses,"subject=?"], sectionBinds = [...binds,section.subject];
+        if (section.topic) { sectionFilter.push("topic=?"); sectionBinds.push(section.topic); }
+        statements.push(db.prepare("SELECT id FROM questions WHERE " + sectionFilter.join(" AND ") + unseenClause + " ORDER BY RANDOM() LIMIT ?").bind(...sectionBinds,user.id,section.count));
+      }
+    } else statements.push(db.prepare("SELECT id FROM questions" + filter + unseenClause + " ORDER BY RANDOM() LIMIT ?").bind(...binds,user.id,count));
+    const selectionResults = await db.batch(statements), available = selectionResults[0].results?.[0]?.n || 0, unseen = selectionResults[1].results?.[0]?.n || 0;
+    let selected = mixed ? selectionResults.slice(2).flatMap((result) => result.results || []) : (selectionResults[2].results || []);
+    selected = [...new Map(selected.map((row) => [row.id,row])).values()];
+    if (selected.length < count) {
+      const selectedIds = selected.map((row) => row.id), exclusion = selectedIds.length ? " AND id NOT IN (" + selectedIds.map(() => "?").join(",") + ")" : "";
+      const fallback = await db.prepare("SELECT id FROM questions" + filter + unseenClause + exclusion + " ORDER BY RANDOM() LIMIT ?").bind(...binds,user.id,...selectedIds,count-selected.length).all();
+      selected.push(...(fallback.results || []));
+    }
+    selected = shuffle(selected);
     const time = new Date().toISOString();
     let chosen = [];
     if (selected.length) {

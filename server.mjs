@@ -16,12 +16,18 @@ const questionSeed = [...JSON.parse(readFileSync(resolve(ROOT, "content", "pract
 const questionSeedByExam = [
   ...questionSeed,
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "ib-acio-questions.json"), "utf8")),
-  ...JSON.parse(readFileSync(resolve(ROOT, "content", "navy-ssc-questions.json"), "utf8"))
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "navy-ssc-questions.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-prelims-questions.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-mains-questions.json"), "utf8"))
 ];
-const exams = JSON.parse(readFileSync(resolve(ROOT, "content", "exams.json"), "utf8"));
+const exams = [
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "exams.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-exams.json"), "utf8"))
+];
 const examById = new Map(exams.map((exam) => [exam.id, exam]));
 const dailyGkSeed = JSON.parse(readFileSync(resolve(ROOT, "content", "daily-gk.json"), "utf8"));
 const lessons = JSON.parse(readFileSync(resolve(ROOT, "content", "lessons.json"), "utf8"));
+const keralaSiLessons = JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-lessons.json"), "utf8"));
 
 const db = new DatabaseSync(DB_PATH);
 db.exec("PRAGMA foreign_keys = ON; PRAGMA journal_mode = WAL; PRAGMA busy_timeout = 5000;");
@@ -139,7 +145,7 @@ const publicBaseUrl = process.env.PUBLIC_BASE_URL ? new URL(process.env.PUBLIC_B
 
 const seed = db.prepare(`INSERT OR IGNORE INTO questions
     (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
-    VALUES (?,?,?,?,?,?,?,?,?,?,?,'original','Fieldnote original practice',NULL,'author_created',NULL,?)`);
+    VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?,?,?,NULL,?)`);
 const dailySeed = db.prepare(`INSERT OR IGNORE INTO questions
     (id,exam_id,subject,topic,concept,passage,prompt,options_json,answer_index,explanation,difficulty,source_type,source_name,source_url,rights_status,daily_date,created_at)
     VALUES (?,'cds',?,?,?,?,?,?,?,?,?,'original',?,?, 'author_created',?,?)`);
@@ -147,7 +153,7 @@ const seedTime = new Date().toISOString();
 db.exec("BEGIN IMMEDIATE");
 try {
   for (const q of questionSeedByExam) {
-    seed.run(q.id,q.examId || "cds",q.subject,q.topic,q.concept,q.passage || null,q.q ?? q.prompt,JSON.stringify(q.options),q.answer ?? q.answerIndex,q.explanation,q.difficulty || "Core",seedTime);
+    seed.run(q.id,q.examId || "cds",q.subject,q.topic,q.concept,q.passage || null,q.q ?? q.prompt,JSON.stringify(q.options),q.answer ?? q.answerIndex,q.explanation,q.difficulty || "Core",q.sourceType || "original",q.sourceName || "Fieldnote original practice",q.sourceUrl || null,q.rightsStatus || "author_created",seedTime);
   }
   for (const q of dailyGkSeed.questions) {
     dailySeed.run(q.id,q.subject,q.topic,q.concept,null,q.prompt,JSON.stringify(q.options),q.answerIndex,q.explanation,q.difficulty || "Core",q.sourceName,q.sourceUrl,dailyGkSeed.date,seedTime);
@@ -285,7 +291,7 @@ function examValid(examId) {
 }
 function activeExamId(value, user) {
   const examId = value || user.examId || "cds";
-  if (!examValid(examId)) throw Object.assign(new Error("Choose CDS, IB ACIO Grade II, or Indian Navy SSC Officers."), { status:400 });
+  if (!examValid(examId)) throw Object.assign(new Error("Choose an exam workspace from the exam selector."), { status:400 });
   if (examId !== user.examId) throw Object.assign(new Error("Select this exam in your workspace before opening its content."), { status:400 });
   return examId;
 }
@@ -297,6 +303,7 @@ function shuffledQuestions(rows) {
 function lessonCatalog(examId) {
   const exam = examById.get(examId);
   if (!exam) return [];
+  if (exam.replaceCommonLessons) return keralaSiLessons[examId] || [];
   const mapped = lessons.map((lesson) => ({ ...lesson, subject: exam.commonSubjectMap[lesson.subject] || lesson.subject,
     topic: examId !== "cds" && lesson.topic === "Modern history" ? "Indian history" : lesson.topic }));
   return mapped.concat(exam.extraLessons || []);
@@ -588,7 +595,9 @@ async function handle(req, res) {
     const examId = activeExamId(url.searchParams.get("examId"),user);
     const catalog = lessonCatalog(examId);
     const visible = catalog.filter((l) => examId !== "cds" || user.target !== "OTA" || l.subject !== "Mathematics");
-    return send(res,200,{lessons:visible.map((l) => ({...l,questionCount:db.prepare("SELECT COUNT(*) AS n FROM questions WHERE active=1 AND daily_date IS NULL AND exam_id=? AND subject=? AND topic=?").get(examId,l.subject,l.topic).n}))});
+    const rows = db.prepare("SELECT subject,topic,COUNT(*) AS n FROM questions WHERE active=1 AND daily_date IS NULL AND exam_id=? GROUP BY subject,topic").all(examId);
+    const counts = new Map(rows.map((row) => [row.subject + "|" + row.topic,row.n]));
+    return send(res,200,{lessons:visible.map((l) => ({...l,questionCount:counts.get(l.subject + "|" + l.topic) || 0}))});
   }
   if (path === "/api/daily-gk" && method === "GET") {
     if (!authRequired(user,res)) return;
@@ -637,26 +646,34 @@ async function handle(req, res) {
     if (subject) { clauses.push("subject=?"); params.push(subject); }
     if (topic) { clauses.push("topic=?"); params.push(topic); }
     if (common) { clauses.push("topic IN (" + COMMON_TOPICS.map(() => "?").join(",") + ")"); params.push(...COMMON_TOPICS); }
-    const rows = db.prepare("SELECT * FROM questions WHERE " + clauses.join(" AND ") + " ORDER BY subject,topic,id").all(...params);
-    if (requested === null) return send(res,200,{questions:rows.map(questionPublic),target});
-    const seen = new Set(db.prepare("SELECT question_id FROM question_exposures WHERE user_id=?").all(user.id).map((row) => row.question_id));
-    const fresh = rows.filter((row) => !seen.has(row.id));
-    for (let i=fresh.length-1;i>0;i--) { const j=Math.floor(Math.random()*(i+1)); [fresh[i],fresh[j]]=[fresh[j],fresh[i]]; }
-    const count = Number(requested);
-    let questions;
+    const filter = clauses.join(" AND ");
+    if (requested === null) return send(res,200,{questions:db.prepare("SELECT * FROM questions WHERE " + filter + " ORDER BY subject,topic,id").all(...params).map(questionPublic),target});
+    const count = Number(requested), available = db.prepare("SELECT COUNT(*) AS n FROM questions WHERE " + filter).get(...params).n;
+    const unseen = db.prepare("SELECT COUNT(*) AS n FROM questions WHERE " + filter + " AND NOT EXISTS (SELECT 1 FROM question_exposures e WHERE e.user_id=? AND e.question_id=questions.id)").get(...params,user.id).n;
+    const freshIds = (limit, extra = [], extraParams = [], excluded = []) => {
+      const filters = [...clauses,...extra,"NOT EXISTS (SELECT 1 FROM question_exposures e WHERE e.user_id=? AND e.question_id=questions.id)"];
+      const binds = [...params,...extraParams,user.id];
+      if (excluded.length) { filters.push("id NOT IN (" + excluded.map(() => "?").join(",") + ")"); binds.push(...excluded); }
+      return db.prepare("SELECT id FROM questions WHERE " + filters.join(" AND ") + " ORDER BY RANDOM() LIMIT ?").all(...binds,limit);
+    };
+    let selected;
     if (!common && topic === null && dailyDate === null && count === exam.mixedCount && exam.sections.length) {
-      questions = [];
-      for (const section of exam.sections) questions.push(...fresh.filter((row) => row.subject === section.subject).slice(0,section.count));
-      if (questions.length < count) {
-        const selectedIds = new Set(questions.map((row) => row.id));
-        questions.push(...fresh.filter((row) => !selectedIds.has(row.id)).slice(0,count-questions.length));
+      selected = [];
+      for (const section of exam.sections) {
+        const extra = ["subject=?"], extraParams = [section.subject];
+        if (section.topic) { extra.push("topic=?"); extraParams.push(section.topic); }
+        selected.push(...freshIds(section.count,extra,extraParams));
       }
-      questions = shuffledQuestions(questions);
-    } else questions = fresh.slice(0,count);
+      if (selected.length < count) selected.push(...freshIds(count-selected.length,[],[],selected.map((row)=>row.id)));
+      selected = shuffledQuestions(selected);
+    } else selected = freshIds(count);
+    const ids = selected.map((row) => row.id);
+    const byId = ids.length ? new Map(db.prepare("SELECT * FROM questions WHERE id IN (" + ids.map(() => "?").join(",") + ")").all(...ids).map((row) => [row.id,row])) : new Map();
+    const questions = ids.map((id) => byId.get(id)).filter(Boolean);
     const exposedAt = new Date().toISOString();
     const markExposed = db.prepare("INSERT OR IGNORE INTO question_exposures(user_id,question_id,first_seen_at) VALUES(?,?,?)");
     for (const question of questions) markExposed.run(user.id,question.id,exposedAt);
-    return send(res,200,{examId,questions:questions.map(questionPublic),target,requested:count,available:rows.length,unseen:fresh.length});
+    return send(res,200,{examId,questions:questions.map(questionPublic),target,requested:count,available,unseen});
   }
   if (path === "/api/attempts" && method === "POST") {
     if (!authRequired(user,res)) return;
