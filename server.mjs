@@ -18,12 +18,14 @@ const questionSeedByExam = [
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "ib-acio-questions.json"), "utf8")),
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "navy-ssc-questions.json"), "utf8")),
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-prelims-questions.json"), "utf8")),
-  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-mains-questions.json"), "utf8"))
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-mains-questions.json"), "utf8")),
+  ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-extra-questions.json"), "utf8"))
 ];
 const exams = [
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "exams.json"), "utf8")),
   ...JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-exams.json"), "utf8"))
 ];
+const retiredQuestions = JSON.parse(readFileSync(resolve(ROOT, "content", "kerala-si-retired.json"), "utf8"));
 const examById = new Map(exams.map((exam) => [exam.id, exam]));
 const dailyGkSeed = JSON.parse(readFileSync(resolve(ROOT, "content", "daily-gk.json"), "utf8"));
 const lessons = JSON.parse(readFileSync(resolve(ROOT, "content", "lessons.json"), "utf8"));
@@ -160,6 +162,9 @@ try {
   }
   db.prepare("UPDATE questions SET prompt=? WHERE id=? AND source_type='original' AND rights_status='author_created'").run("In the sentence ‘the storm began to abate’, choose the word closest in meaning to ‘abate’.","x-vocabulary-001");
   db.exec("UPDATE questions SET topic='Indian history' WHERE topic='Modern history'");
+  // Flawed or repeated early questions stay in the table for old results but are no longer served.
+  const retire = db.prepare("UPDATE questions SET active=0 WHERE id=?");
+  for (const id of Object.keys(retiredQuestions)) retire.run(id);
   db.exec("COMMIT");
 } catch (error) {
   db.exec("ROLLBACK");
@@ -599,6 +604,25 @@ async function handle(req, res) {
     const counts = new Map(rows.map((row) => [row.subject + "|" + row.topic,row.n]));
     return send(res,200,{lessons:visible.map((l) => ({...l,questionCount:counts.get(l.subject + "|" + l.topic) || 0}))});
   }
+  if (path === "/api/study-questions" && method === "GET") {
+    if (!authRequired(user,res)) return;
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    if (!examId.startsWith("kerala-si-")) return fail(res,400,"Study-question review is available in the Kerala SI workspaces.");
+    const subject = url.searchParams.get("subject"), topic = url.searchParams.get("topic");
+    const offsetText = url.searchParams.get("offset") || "0", limitText = url.searchParams.get("limit") || "20";
+    if (!/^\d+$/.test(offsetText) || Number(offsetText) > 10000) return fail(res,400,"Question offset must be from 0 to 10,000.");
+    if (!/^\d+$/.test(limitText) || Number(limitText) < 1 || Number(limitText) > 50) return fail(res,400,"Question page size must be from 1 to 50.");
+    const catalog = lessonCatalog(examId);
+    if (subject && !catalog.some((lesson) => lesson.subject === subject)) return fail(res,400,"Invalid subject.");
+    if (topic && !catalog.some((lesson) => lesson.topic === topic && (!subject || lesson.subject === subject))) return fail(res,400,"Invalid topic.");
+    const clauses = ["active=1","exam_id=?","daily_date IS NULL"];
+    const params = [examId];
+    if (subject) { clauses.push("subject=?"); params.push(subject); }
+    if (topic) { clauses.push("topic=?"); params.push(topic); }
+    const where = clauses.join(" AND "), total = db.prepare("SELECT COUNT(*) AS n FROM questions WHERE " + where).get(...params).n;
+    const questions = db.prepare("SELECT * FROM questions WHERE " + where + " ORDER BY concept='Likely question' DESC,subject,topic,id LIMIT ? OFFSET ?").all(...params,Number(limitText),Number(offsetText));
+    return send(res,200,{examId,topic,subject,offset:Number(offsetText),limit:Number(limitText),total,questions:questions.map((row) => ({...questionPublic(row),answerIndex:row.answer_index,answerText:JSON.parse(row.options_json)[row.answer_index],explanation:row.explanation}))});
+  }
   if (path === "/api/daily-gk" && method === "GET") {
     if (!authRequired(user,res)) return;
     const examId = activeExamId(url.searchParams.get("examId"),user);
@@ -684,7 +708,7 @@ async function handle(req, res) {
     const target = parseTarget(null,user);
     const ids = Array.isArray(body.questionIds) ? body.questionIds : [];
     if (ids.length < 1 || ids.length > 100 || new Set(ids).size !== ids.length || ids.some((id) => typeof id !== "string")) return fail(res,400,"Invalid question list.");
-    const questions = ids.map((id) => db.prepare("SELECT * FROM questions WHERE id=? AND active=1").get(id));
+    const questions = ids.map((id) => db.prepare("SELECT * FROM questions WHERE id=?").get(id));
     if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(res,400,"The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
     const mode = body.mode === "common" ? "common" : body.mode === "topic" ? "topic" : body.mode === "daily" ? "daily" : "mixed";

@@ -1,0 +1,208 @@
+@B
+Which memory in a computer is the fastest?|Registers|Cache memory|RAM|Hard disk|Registers are inside the CPU itself.|P2023b-41 P2021a-41
+Which small, fast memory sits between the CPU and main memory?|Cache memory|Flash drive|Optical disk|Virtual memory|It holds data the CPU uses often.|P2024a-42 P2025b-41
+Which device connects networks that use different protocols?|Gateway|Hub|Repeater|Switch|A gateway converts between protocols.|P2026-42 P2022c-43
+In which network layout is every device joined to a central hub?|Star topology|Ring topology|Bus topology|Mesh topology|If the hub fails, the whole star network fails.|P2021b-43
+Which HTML tag inserts a picture in a web page?|<img>|<pic>|<src>|<table>|The src attribute gives the picture's address.|P2022c-44
+Flash memory is a type of which memory?|EEPROM|DRAM|SRAM|Mask ROM|It can be electrically erased and rewritten.|P2022c-41
+Which is an open-source operating system?|Linux|Microsoft Windows|macOS|MS-DOS|Its source code can be studied and changed.|P2025b-42
+Which cable is best for long-distance, high-bandwidth links?|Optical fibre|Twisted pair|Coaxial cable|Telephone wire|It carries data as light and resists interference.|P2025b-43
+At which OSI layer does a hub work?|Physical layer|Data link layer|Network layer|Transport layer|A switch works at the data link layer and a router at the network layer.|P2023c-41
+Which is an output device?|Plotter|Scanner|Joystick|Digitizer|A plotter draws large diagrams on paper.|P2023c-42
+Which is an input device?|Optical mark reader|Plotter|Monitor|Speaker|It reads marks such as those on an OMR sheet.|P2021a-42 P2024b-41
+What is the time between submitting a job and its completion called?|Turnaround time|Seek time|Access time|Latency of the disk|It includes waiting and running time.|P2021a-44
+Who founded Google with Larry Page?|Sergey Brin|Bill Gates|Steve Jobs|Jeff Bezos|Google was founded in 1998.|P2024a-45
+How is multitasking mainly managed in an operating system?|By process scheduling|By disk formatting|By file compression|By screen refresh|The CPU is shared among processes in turn.|P2026-44
+Which of these is not system software?|Spreadsheet program|Operating system|Device driver|Compiler|A spreadsheet is application software.|P2022c-42
+@S
+What is the aim of the Montreal Protocol?|To phase out substances that harm the ozone layer|To limit nuclear tests|To protect migratory birds|To control sea pollution by ships|It was signed in 1987.|P2025b-46
+Which is an example of in-situ conservation?|Biosphere reserve|Zoo|Gene bank|Botanical garden|In-situ means protecting species in their natural home.|P2025b-48
+Too much of which two nutrients causes eutrophication?|Nitrogen and phosphorus|Calcium and iron|Sulphur and zinc|Sodium and chlorine|They cause heavy algal growth that uses up oxygen.|P2025b-50
+Global Warming Potential compares the heat trapped by a gas with that of which gas?|Carbon dioxide|Methane|Nitrogen|Water vapour|Carbon dioxide has a value of 1.|P2025a-48
+Which of these is a greenhouse gas?|Methane|Nitrogen|Oxygen|Argon|Methane, carbon dioxide and nitrous oxide all trap heat.|P2026-12 P2022c-49
+Who is called the Father of Fibre Optics?|Narinder Singh Kapany|Homi Bhabha|Meghnad Saha|C. V. Raman|He was an Indian-born physicist.|P2023a-46
+Where is the National Remote Sensing Centre?|Hyderabad|Bengaluru|Ahmedabad|Thiruvananthapuram|It is a centre of ISRO.|P2022c-47
+In which year was ISRO formed?|1969|1962|1972|1958|It replaced INCOSPAR on 15 August 1969.|P2021b-46
+India's first nuclear power station, at Tarapur, is in which State?|Maharashtra|Gujarat|Tamil Nadu|Rajasthan|It began working in 1969.|P2022c-48
+About how long does sunlight take to reach the Earth?|8.3 minutes|8.3 seconds|83 minutes|1.3 seconds|The average distance is about 150 million km.|P2024b-46
+How far from the Earth is the Sun–Earth L1 point?|About 1.5 million km|About 15 million km|About 3.8 lakh km|About 150 million km|Aditya-L1 studies the Sun from there.|P2024a-50
+By which process do the Sun and stars produce energy?|Nuclear fusion|Nuclear fission|Combustion|Radioactive decay|Hydrogen nuclei join to form helium.|P2024b-48
+On which date is National Space Day celebrated in India?|23 August|15 August|28 February|21 October|It marks the Chandrayaan-3 landing in 2023.|P2025a-46
+Which mission took Shubhanshu Shukla to the International Space Station?|Axiom Mission 4|Artemis II|Gaganyaan 1|Crew-9|He reached the station in June 2025.|M2025-8
+When is World Water Day?|22 March|5 June|22 April|16 September|The day has been observed since 1993.|P2021b-47
+Pinaka, developed by DRDO, is what kind of weapon?|Multi-barrel rocket launcher|Anti-tank missile|Submarine|Fighter aircraft|It is used by the Indian Army.|P2021a-49
+Which movement is known for hugging trees to stop them being cut?|Chipko Movement|Silent Valley Movement|Narmada Bachao Andolan|Jungle Bachao Andolan|It began in the Garhwal Himalaya in 1973.|P2023c-49
+Which process releases energy from food in living cells?|Cellular respiration|Photosynthesis|Transpiration|Osmosis|It releases energy as ATP.|P2024b-49
+What is India's National Green Hydrogen Mission meant to do?|Make India a global hub for green hydrogen|Stop all use of natural gas|Set up hydrogen bomb tests|Import hydrogen for vehicles|It was approved in January 2023.|P2026-49
+@SL
+Which disease does the Widal test help diagnose?|Typhoid|Malaria|Tuberculosis|Diabetes|It looks for antibodies against Salmonella.|P2023c-48
+Which of these diseases is caused by a virus?|Poliomyelitis|Tuberculosis|Cholera|Leprosy|The other three are caused by bacteria.|P2023b-46
+How many bones are there in an adult human body?|206|216|226|300|A newborn has more, and some join together later.|M2024-21
+@L
+Pellagra is caused by lack of which vitamin?|Niacin|Thiamine|Riboflavin|Ascorbic acid|Niacin is vitamin B3.|M2024-19 M2025-21
+Which vitamin is not fat-soluble?|Vitamin C|Vitamin A|Vitamin D|Vitamin E|Vitamins A, D, E and K are fat-soluble.|M2024-22
+Which organism causes lymphatic filariasis?|Wuchereria bancrofti|Plasmodium vivax|Yersinia pestis|Bordetella pertussis|Mosquitoes carry this thread-like worm.|M2024-23
+Which organism causes kala-azar?|Leishmania donovani|Salmonella typhi|Vibrio cholerae|Entamoeba histolytica|It is spread by the sandfly.|M2025-24
+Which is the smallest amino acid?|Glycine|Leucine|Valine|Methionine|Its side chain is one hydrogen atom.|M2025-22
+Which two amino acids contain sulphur?|Cysteine and methionine|Glycine and alanine|Leucine and valine|Lysine and arginine|Methionine is also an essential amino acid.|M2025-22
+Schwann cells are part of which system?|Nervous system|Digestive system|Skeletal system|Excretory system|They form the myelin sheath around nerve fibres.|M2023-27
+Parkinson's disease mainly affects which part of the body?|Nerve cells in the brain|Air sacs of the lungs|Kidney tubules|Bone marrow|Loss of dopamine-producing cells causes tremor and slow movement.|M2023-30
+Which is a lifestyle disease?|Type 2 diabetes|Botulism|Malaria|Chickenpox|Diet, weight and inactivity raise the risk.|M2023-31
+Which disease is spread by an insect?|Malaria|AIDS|Tuberculosis|Scurvy|The female Anopheles mosquito carries it.|M2023-28
+Up to how much salt a day does the WHO advise for adults?|Less than 5 grams|10 grams|15 grams|20 grams|Cutting salt helps lower blood pressure.|M2024-24
+@X
+How many digits are there in an IMEI number?|15|10|12|18|It identifies the handset, even with a new SIM.|M2024-70 M2023-67
+Which number helps trace a lost phone after the SIM has been changed?|IMEI number|IMSI number|PIN|PUK code|The IMEI belongs to the handset and the IMSI to the SIM.|M2024-70
+Up to how many digits are there in an IMSI number?|15|10|12|18|It is stored on the SIM and identifies the subscriber.|M2025-66
+Which is not a part of an IMSI number?|Vehicle registration code|Mobile Country Code|Mobile Network Code|Mobile Subscriber Identification Number|IMSI is made of MCC, MNC and MSIN.|M2023-66
+How long is an IPv6 address?|128 bits|32 bits|64 bits|256 bits|An IPv4 address has 32 bits.|M2023-68
+Which addresses are used inside a network and not routed on the public internet?|Private IP addresses|Public IP addresses|MAC addresses|URL addresses|RFC 1918 sets aside these ranges.|M2023-69 M2024-62
+In which attack does a sender fake a trusted computer's address?|IP spoofing|Brute-force attack|Keylogging|Dumpster diving|The false source address hides the attacker.|M2024-61
+What does the first D in DDoS mean?|Distributed|Digital|Delayed|Direct|Many computers attack a target at the same time.|M2025-68
+What helps prove that an e-mail really came from the stated sender?|Digital signature|Spam filter|Antivirus scan|File compression|It also shows whether the message was changed.|M2024-66
+What does CDR analysis study in an investigation?|Call detail records|Computer disk repairs|Card design rules|Cloud data recovery|It shows call times, numbers and tower locations.|M2024-68
+Which metadata is most useful for showing when a digital file was changed?|Modification timestamp|File name|Screen size|Font used|Timestamps help build a timeline of events.|M2024-67
+Which is a live forensics step?|Recording active network connections on a running computer|Reading a disk image a month later|Filing the final report|Photographing a switched-off computer|Volatile data is lost once the power goes off.|M2024-64
+What is India's central bank digital currency called?|Digital Rupee|Bharat Coin|Crypto Rupee|e-Cash India|The Reserve Bank of India issues it.|M2025-64
+What does GPS stand for?|Global Positioning System|General Packet Service|Global Protocol Standard|Geographic Point Search|It finds a location from satellite signals.|M2025-67
+A fake bank website is made to collect passwords. What is this called?|Phishing|Steganography|Data mirroring|Defragmentation|The victim is tricked into giving the details.|P2026-43
+@T
+What is the maximum punishment for identity theft under Section 66C of the IT Act?|Three years' imprisonment and fine up to ₹1 lakh|Two years' imprisonment and fine up to ₹1 lakh|Three years' imprisonment and fine up to ₹2 lakh|Seven years' imprisonment and fine up to ₹10 lakh|It covers misuse of another person's password, signature or unique identity.|M2025-63 M2024-47 M2023-64
+Which section of the IT Act, 2000 is matched correctly with its offence?|Section 66F – cyber terrorism|Section 66C – violation of privacy|Section 66D – identity theft|Section 66E – cheating by personation|66C is identity theft, 66D cheating by personation and 66E violation of privacy.|M2025-62
+What imprisonment can follow a second conviction under Section 67A of the IT Act?|Up to seven years|Up to five years|Up to three years|Up to ten years|A fine of up to ₹10 lakh may also be imposed.|M2024-49
+An act listed in Section 43 becomes a crime under Section 66 when it is done in what way?|Dishonestly or fraudulently|Carelessly|By accident|With the owner's permission|Section 43 by itself deals with compensation.|M2024-46
+Which section of the IT Act allows confiscation of computers and disks used in a contravention?|Section 76|Section 65|Section 67|Section 79|It covers computers, disks, tapes and accessories.|M2023-65
+Which section of the IT Act punishes tampering with computer source documents?|Section 65|Section 63|Section 64|Section 67|It covers hiding, destroying or altering required source code.|M2025-69
+Which Schedule of the IT Act lists electronic signature techniques?|Second Schedule|First Schedule|Third Schedule|Fourth Schedule|Section 3A refers to this Schedule.|M2025-65
+Which section of the IT Act deals with obscene material in electronic form?|Section 67|Section 66C|Section 70|Section 72|Section 67A covers sexually explicit acts.|P2025b-45
+@N
+Taking a child from whose keeping, without consent, is kidnapping from lawful guardianship under the BNS?|Lawful guardian|Father only|Mother only|School principal|The offence is defined in Section 137.|M2025-36
+Is the victim's consent a defence to trafficking under Section 143 of the BNS?|No, consent is immaterial|Yes, always|Yes, if it is in writing|Yes, if the victim is an adult|The section says consent does not matter in deciding the offence.|M2025-37
+A person secretly records a woman during a private act. Which BNS offence is this?|Voyeurism|Stalking|Defamation|Affray|Section 77 covers it, while Section 78 covers stalking.|M2025-39
+Which act is stalking under Section 78 of the BNS?|Repeatedly following a woman despite her clear disinterest|Recording her private act|Printing her photo in a newspaper with consent|Speaking to her once on duty|Monitoring her use of the internet is also covered.|M2025-39 M2023-63
+Which defence is available to a man accused of stalking?|He was entrusted by the State to prevent or detect crime|He knew the woman's family|He did it only online|He did it only at night|Acts under law or reasonable conduct are also excepted.|M2023-63
+Under the BNS, private defence covers which harm?|Harm to body and property|Harm to body only|Harm to property only|Harm to reputation only|Section 35 gives this right, subject to Section 37.|M2025-40 M2024-40
+When is there no right of private defence?|When there is time to seek help from public authorities|When the attacker is of unsound mind|When the attack is at night|When the attacker is a relative|The force used must also not be more than necessary.|M2025-40 M2024-40
+A person blocks a path along which another has a right to pass. Which offence is this?|Wrongful restraint|Wrongful confinement|Criminal trespass|Assault|Section 126 covers this offence.|M2023-45
+"Pay ₹1 lakh or your child will be killed," a person tells a father, who pays. Which offence is this?|Extortion|Theft|Cheating|Criminal breach of trust|Property was delivered through fear of injury.|M2023-46
+Which injury is grievous hurt under the BNS?|Permanent loss of sight in one eye|A small bruise|A mild headache|A scratch on the arm|Section 116 lists the kinds of grievous hurt.|M2023-44
+A surgeon honestly tells a patient that they may not live, and the patient dies of shock. What offence is committed?|No offence|Murder|Causing death by negligence|Culpable homicide|Section 31 of the BNS protects a communication made in good faith for a person's benefit.|M2022-65
+@S2
+A warrant case is one where the offence is punishable with death, life imprisonment or imprisonment of more than what term?|Two years|One year|Three years|Seven years|Other cases are summons cases.|M2025-42 M2023-48
+What is an allegation made to a Magistrate, asking for action on an offence, called?|Complaint|Police report|Charge|Summons|It does not include a police report.|M2025-44
+Who may give information for an FIR about a cognizable offence?|Any person with the information|Only the victim|Only an eyewitness|Only a police officer|The informant need not be the victim.|M2025-43
+Under Section 183 of the BNSS, what follows if a person brought to a Magistrate refuses to confess?|The Magistrate cannot order police custody for that person|The person must be sent to police custody|The case is closed at once|The refusal is treated as guilt|The Magistrate must also warn that the confession may be used as evidence.|M2025-41
+Which right does an arrested person have during interrogation?|To meet an advocate of their choice|To choose the investigating officer|To refuse to give a name|To leave after two hours|Section 38 of the BNSS gives this right, though not throughout interrogation.|M2023-50 M2024-42
+Which part of the BNSS definition of 'inquiry' is correct?|It is conducted by a Magistrate or court and is not a trial|It is always conducted by the police|It means the final trial|It begins only after conviction|Police collection of evidence is 'investigation'.|M2023-52
+@D
+Under the BSA, which part of a custody statement can be proved when it leads police to a hidden weapon?|Only the part that distinctly relates to the discovery|The whole statement|Only the statement about motive|No part at all|The proviso to Section 23 allows only that part.|M2025-50
+When may one accused's confession be considered against another under the BSA?|When both are tried jointly for the same offence|Always|Only when it is made to the police|Only when they are relatives|Section 24 sets this condition.|M2025-47
+A published map sold to the public is relevant evidence under which section of the BSA?|Section 30|Section 22|Section 63|Section 104|It covers statements in maps, charts and plans.|M2025-49
+Under the BSA, documentary evidence includes which of these?|Electronic and digital records|Only handwritten papers|Only printed books|Only registered deeds|The 2023 law expressly includes electronic records.|M2025-46
+@R
+Which section of the RTI Act lists information that is exempt from disclosure?|Section 8|Section 4|Section 6|Section 19|Section 9 separately covers private copyright.|M2025-51
+On which ground can a request be rejected under Section 9 of the RTI Act?|It would infringe a person's copyright|The applicant is a student|The file is long|The request is handwritten|The copyright must belong to someone other than the State.|M2025-52 M2024-51 M2023-59
+Section 11 of the RTI Act deals with what?|Third-party information|First appeal|Penalties|Fees for copies|The third party gets a notice within five days.|M2025-53 M2024-52
+Which exemptions can still apply to information more than 20 years old?|Section 8(1)(a), (c) and (i)|Section 8(1)(b), (d) and (f)|Section 8(1)(e), (g) and (h)|Section 8(1)(d), (e) and (j)|Section 8(3) keeps only these three.|M2024-53
+@P
+What is the phi phenomenon in Gestalt psychology?|Seeing motion when lights flash one after another|Forgetting recent events|Fear of heights|Hearing sounds during sleep|Max Wertheimer studied this apparent motion.|M2025-72
+What is a task-switching cost?|A drop in speed or accuracy when attention moves between tasks|Loss of long-term memory|A rise in IQ|A gain in skill through practice|The mind needs time to change task rules.|M2025-73
+According to the levels of processing theory, what makes memory last longer?|Deeper, meaningful processing|Louder sounds|Shorter words|Faster reading|Craik and Lockhart proposed the theory.|M2025-74
+What is the Flynn effect?|The rise in average IQ scores over generations|The fall in memory with age|The effect of noise on sleep|The rise in fear after an accident|It is named after James Flynn.|M2025-75
+People begin to laugh because others around them are laughing. What is this called?|Emotional contagion|Cognitive appraisal|Repression|Habituation|Emotions spread through unconscious copying.|M2025-76
+Which therapy combines relaxation with gradual exposure to a feared object?|Systematic desensitisation|Aversion therapy|Free association|Token economy|Joseph Wolpe developed it.|M2025-77
+A teacher expects a student to fail, ignores the student, and the student then does badly. What is this?|Self-fulfilling prophecy|Halo effect|Social loafing|Recency effect|The expectation helps to bring about its own result.|M2025-78
+According to Erikson, failure to care for the next generation in middle adulthood leads to what?|Stagnation|Guilt|Mistrust|Role confusion|The stage is generativity versus stagnation.|M2025-79
+At Kohlberg's postconventional level, what guides moral judgement?|Universal principles|Fear of punishment|Wish for rewards|Approval of friends|It is the highest of three levels.|M2025-80 M2023-80
+In Piaget's theory, what is changing an existing schema to fit new information called?|Accommodation|Assimilation|Conservation|Egocentrism|Assimilation fits new information into an old schema.|M2023-79
+In which sensorimotor sub-stage do infants experiment by trial and error?|Tertiary circular reactions|Reflexes|Primary circular reactions|Secondary circular reactions|It occurs at about 12 to 18 months.|M2024-73
+What is the correct order of Erikson's first five strengths?|Hope, will, purpose, competence, fidelity|Will, hope, purpose, fidelity, competence|Hope, purpose, will, competence, fidelity|Purpose, hope, will, fidelity, competence|Each strength comes from resolving a stage's conflict.|M2024-76
+What does the Implicit Association Test try to measure?|Hidden attitudes and prejudice|Reading speed|Eyesight|Physical fitness|It compares how fast people pair ideas.|M2024-71
+Which school of psychology studied only observable behaviour?|Behaviourism|Structuralism|Functionalism|Psychoanalysis|Structuralism studied the structure of consciousness and functionalism its purposes.|M2023-72
+What is the point where the optic nerve leaves the eye called?|Blind spot|Fovea|Pupil|Cornea|It has no rods or cones.|M2023-74
+Who studies events such as claimed telepathy?|Parapsychologist|Neuropsychologist|School psychologist|Sports psychologist|Such claims are called psi.|M2023-77
+Which is a cue to depth that needs both eyes?|Retinal disparity|Linear perspective|Overlap|Relative size|The other three are monocular cues.|M2023-76
+Mental groups for similar objects, events or people are called what?|Concepts|Reflexes|Illusions|Drives|Concepts help us organise information.|M2023-78
+Seeing a broken circle as complete shows which Gestalt law?|Closure|Proximity|Similarity|Common region|The mind fills in the missing parts.|M2023-75
+Why do older people recall many events from ages 10 to 30?|Reminiscence bump|Blocking|Decay|Flynn effect|Many life-shaping events happen in those years.|M2024-79
+@EG
+They finished the work on time, ___?|didn't they|did they|haven't they|weren't they|A positive past-tense sentence takes "didn't".|P2026-74 P2024c-71
+You like music, ___?|don't you|do you|aren't you|isn't it|The simple present with "you" takes "don't you".|M2023-84
+Neither of the boys ___ on time yesterday.|was|were|are|have been|"Neither of" takes a singular verb.|M2024-89
+Each of the girls ___ given a prize yesterday.|was|were|are|have|"Each of" takes a singular verb.|M2022-86
+Every member of the team ___ present today.|is|are|were|have been|"Every" takes a singular verb.|P2026-73
+If I had more money, I ___ you.|would help|will help|help|helped|The second conditional uses the past tense and "would".|M2022-82
+If you had worked hard, you ___ the test.|would have passed|will pass|would pass|had passed|The third conditional uses "would have" and a past participle.|P2025b-76
+By this time next week, we ___ our exams.|will have finished|will finish|finished|are finishing|The future perfect shows an action completed before a future time.|M2022-90
+They ___ for leave since yesterday.|have been asking|are asking|ask|had asked|"Since" with a continuing action takes the present perfect continuous.|M2025-82
+The bus ___ before we reached the stop.|had left|has left|leaves|will leave|The earlier of two past actions takes the past perfect.|P2025b-90
+I do not approve ___ your behaviour.|of|to|with|on|The fixed phrase is "approve of".|M2023-85
+You should refrain ___ smoking here.|from|of|to|with|The fixed phrase is "refrain from".|P2025a-72
+I am accustomed ___ hard work.|to|with|for|at|The fixed phrase is "accustomed to".|P2021a-86
+I look forward ___ from you.|to hearing|to hear|for hearing|hearing|After "look forward to", use the -ing form.|P2024c-79
+No sooner did the bell ring ___ the students ran out.|than|when|then|while|"No sooner" is followed by "than".|P2026-80 P2024b-85
+Hardly had I sat down ___ the phone rang.|when|than|then|after|"Hardly" is followed by "when".|P2022c-77
+Choose the passive form: "Ravi closed the gate."|The gate was closed by Ravi.|The gate is closed by Ravi.|The gate had closed Ravi.|The gate has been closing by Ravi.|The past simple becomes "was" with a past participle.|P2024c-74
+Choose the reported form: She said, "I will come tomorrow."|She said that she would come the next day.|She said that she will come tomorrow.|She said that I would come the next day.|She said that she came the next day.|"Will" becomes "would" and "tomorrow" becomes "the next day".|P2025b-74 P2022c-73
+What kind of sentence is "What a lovely day it is!"?|Exclamatory|Interrogative|Imperative|Declarative|It shows strong feeling.|P2024c-76 P2023a-71
+There are no ___ than thirty chairs in the hall.|fewer|less|little|least|Use "fewer" with things that can be counted.|P2025a-77
+@EV
+Choose the correctly spelt word.|acquaintance|acquiantance|aquaintance|acquaintence|The word begins with "acq" and ends with "-ance".|M2025-90 P2024b-72
+What does the idiom "to bite the bullet" mean?|to face something hard with courage|to speak angrily|to waste time|to tell a secret|It means accepting an unpleasant situation bravely.|M2025-89
+What does the idiom "to bell the cat" mean?|to take on a risky task for others|to feed a pet|to make a loud noise|to run from danger|It comes from a fable about mice.|P2026-87
+What does the idiom "to spill the beans" mean?|to reveal a secret|to cook badly|to lose money|to make a mess|It means letting out hidden information.|P2024a-86
+What does the idiom "a red-letter day" mean?|a very important day|a day of danger|a working day|a day of mourning|Festival days were once printed in red.|P2025b-78
+What does the idiom "to have an axe to grind" mean?|to have a private reason for doing something|to be very strong|to work in a forest|to end a quarrel|It suggests a hidden selfish interest.|P2024b-79
+What does the idiom "a wild goose chase" mean?|a useless search|a hunting trip|a fast race|a family dinner|It is an effort with no chance of success.|P2023a-86
+What does the idiom "at sixes and sevens" mean?|in confusion|in good order|in great joy|in a hurry|It describes disorder.|P2023c-85
+What does the idiom "to take the reins" mean?|to take control|to ride home|to accept blame|to give up|Reins are used to control a horse.|M2023-87
+What does the phrasal verb "take after" mean?|resemble|follow closely|protect|replace|It is used for a likeness in the family.|M2023-90
+What does the phrasal verb "put off" mean?|postpone|wear|remove|insult|A meeting that is put off is held later.|P2025b-87
+What does the phrasal verb "call off" mean?|cancel|begin|invite|repeat|A strike or match can be called off.|M2025-88
+What does the phrasal verb "put up with" mean?|tolerate|build|raise|stay ahead of|It means to accept something unpleasant.|P2021a-89
+What is the opposite of "extravagant"?|thrifty|wasteful|costly|careless|A thrifty person spends with care.|P2025b-81
+What is the opposite of "cautious"?|reckless|careful|quiet|wise|A reckless person ignores danger.|P2024c-83
+Which word is closest in meaning to "diligent"?|hard-working|lazy|clever|rude|A diligent person works with care.|P2026-84
+Which word is closest in meaning to "amicable"?|friendly|angry|secret|formal|An amicable talk is a friendly one.|P2024c-82
+Which word is closest in meaning to "intrepid"?|brave|timid|lively|unfair|It means without fear.|M2023-86
+Which word is closest in meaning to "meticulous"?|very careful|very fast|very loud|very old|It means paying attention to small details.|P2024a-90
+What is a person who walks in sleep called?|somnambulist|insomniac|philatelist|pedestrian|"Somnus" means sleep in Latin.|P2026-89
+What does "limnology" mean?|the study of lakes|the study of mountains|the study of colours|the study of faces|It covers lakes and other inland waters.|M2023-89
+What does "ornithology" mean?|the study of birds|the study of insects|the study of teeth|the study of fish|"Ornis" means bird in Greek.|P2024b-89
+What does the French abbreviation RSVP ask a guest to do?|please reply|please wait|note well|bring a gift|It stands for "répondez s'il vous plaît".|M2023-88 P2025a-87
+What does "vox populi" mean?|the voice of the people|the rule of law|the end of a speech|an equal share|It is Latin for public opinion.|P2026-90
+What does "ad hoc" mean?|for a particular purpose|for ever|among friends|by force|An ad hoc committee is formed for one task.|P2023a-87
+What does "prima facie" mean?|at first sight|in secret|after death|in good health|It is often used about evidence in law.|P2021a-90
+What does "sine qua non" mean?|an essential condition|an equal exchange|a hidden motive|a final warning|It literally means "without which not".|P2025b-82
+What is the plural of "phenomenon"?|phenomena|phenomenons|phenomenas|phenomenon's|It follows the Greek plural form.|P2025a-90
+What is the plural of "commander-in-chief"?|commanders-in-chief|commander-in-chiefs|commanders-in-chiefs|commander-ins-chief|The main noun takes the plural.|P2023c-75
+A group of lions is called a ___.|pride|pack|fleet|swarm|"Pride" is the collective noun for lions.|P2026-82
+A set of arrows kept together is called a ___.|quiver|bunch|litter|herd|A quiver is also the case that holds arrows.|M2025-86
+@Q
+A can finish a job in 12 days and B in 24 days. In how many days can they finish it together?|8|18|6|9|1/12 + 1/24 = 1/8, so it takes 8 days.|P2026-58 P2024b-55
+A sum earns ₹50 more in compound interest than in simple interest over 2 years at 10% a year. What is the sum?|₹5,000|₹2,500|₹500|₹10,000|The difference is P × (10/100)², so P = 50 × 100 = ₹5,000.|P2024a-69 P2022c-56
+The average of 11 numbers is 30. One number is removed and the average of the rest is 28. What was the number?|50|58|32|40|11 × 30 − 10 × 28 = 330 − 280 = 50.|P2025a-59 P2023c-59
+A train 180 m long crosses a bridge in 20 seconds at 72 km/h. How long is the bridge?|220 m|400 m|180 m|260 m|72 km/h is 20 m/s, so 20 × 20 − 180 = 220 m.|P2023b-68 P2021a-60
+The 6th term of an arithmetic progression is 15. What is the sum of its first 11 terms?|165|150|180|90|The 6th term is the middle one, so the sum is 11 × 15 = 165.|P2026-56
+Two numbers are in the ratio 2 : 3. When 6 is added to each, the ratio is 3 : 4. What are the numbers?|12 and 18|8 and 12|10 and 15|18 and 27|(12 + 6) : (18 + 6) = 18 : 24 = 3 : 4.|P2024a-61 P2021b-53
+In a school, 60% of students play football, 45% play cricket and 20% play both. What percentage play neither?|15%|5%|20%|35%|60 + 45 − 20 = 85 play at least one game, so 15% play neither.|P2022c-55 P2023b-70 P2024a-55
+A price rises by 20% and then falls by 20%. What is the overall change?|4% decrease|No change|4% increase|2% decrease|1.2 × 0.8 = 0.96, a fall of 4%.|M2024-26
+A person walks 900 m in 10 minutes. What is the speed in km/h?|5.4|9|1.5|6|0.9 km in 1/6 hour is 5.4 km/h.|P2023a-53 P2023c-60
+A pipe fills a tank in 4 hours and a leak empties it in 12 hours. With both open, how long does the tank take to fill?|6 hours|8 hours|3 hours|16 hours|1/4 − 1/12 = 1/6, so it takes 6 hours.|M2023-35
+An article costs ₹1,120 including 12% GST. What is its price before GST?|₹1,000|₹985.60|₹1,008|₹1,100|1,120 ÷ 1.12 = 1,000.|P2023a-60
+The sum of two numbers is 10 and their product is 24. What is the sum of their reciprocals?|5/12|10/12|12/5|1/24|The sum of reciprocals is 10/24 = 5/12.|P2024b-52 P2025b-62
+@Z
+The mirror image of a clock shows 4:10. What is the real time?|7:50|8:10|7:10|8:50|Subtract from 11:60: 11:60 − 4:10 = 7:50.|P2022c-63 P2021b-67 P2023c-70
+Each of 20 people shakes hands once with every other person. How many handshakes are there?|190|380|200|400|20 × 19 ÷ 2 = 190.|P2024a-60
+A person is 12th from both ends of a queue. How many people are in the queue?|23|24|25|22|12 + 12 − 1 = 23.|P2025a-66 P2024b-66
+The first day of a year that is not a leap year is Tuesday. What is the last day?|Tuesday|Monday|Wednesday|Sunday|365 days is 52 weeks and 1 day, so the year ends on the same day it began.|P2024a-53
+How many times is the digit 7 written in the numbers from 1 to 100?|20|19|11|10|It appears 10 times in the units place and 10 times in the tens place.|P2025a-67
+Three bells ring every 20, 30 and 45 minutes. They ring together at 8:00 a.m. When will they next ring together?|11:00 a.m.|9:30 a.m.|10:00 a.m.|12:30 p.m.|The LCM of 20, 30 and 45 is 180 minutes.|M2024-35
+Pointing to a man, Meera says, "His mother is the only daughter of my mother." How is Meera related to the man?|Mother|Sister|Aunt|Grandmother|The only daughter of Meera's mother is Meera herself.|M2024-33 P2022c-69
+Find the odd one out: 36, 49, 64, 80.|80|36|49|64|The others are perfect squares.|M2025-31
+Tiger is to carnivore as cow is to ___.|herbivore|omnivore|mammal|reptile|The link is the kind of food the animal eats.|M2025-33
+Country and capital: Argentina is to Buenos Aires as Bhutan is to ___.|Thimphu|Kathmandu|Dhaka|Colombo|Thimphu is the capital of Bhutan.|P2022c-62
+A person walks 30 m north, turns right and walks 40 m. How far is the person from the start?|50 m|70 m|10 m|35 m|By Pythagoras, √(30² + 40²) = 50.|P2024b-65 M2024-34
+If + means ×, − means ÷, × means − and ÷ means +, what is 8 + 6 − 3 ÷ 5 × 4?|17|13|21|9|8 × 6 ÷ 3 + 5 − 4 = 16 + 5 − 4 = 17.|P2023a-62 P2021b-65
+What angle does the minute hand turn through in 25 minutes?|150°|125°|120°|180°|It turns 6° a minute, so 25 × 6 = 150°.|P2021b-68
+Find the next number: 3, 6, 11, 18, 27, ?|38|36|37|40|The differences are 3, 5, 7, 9 and then 11.|P2023a-64

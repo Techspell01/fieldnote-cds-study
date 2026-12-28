@@ -7,7 +7,7 @@ const toast=document.getElementById("toast");
 const targetSelect=document.getElementById("targetSelect");
 const targetControl=document.getElementById("targetControl");
 const examSelect=document.getElementById("examSelect");
-let user=null,page="overview",authMode="login",activeSubject="All",lessonDetail=null,quiz=null,timer=null,lastResult=null,progressCache=null,lessonsCache=[],examsCache=null,examsLoad=null,ssbTimer=null,ssbRemaining=0,ssbPhase="idle",ppdtIndex=0,renderGeneration=0;
+let user=null,page="overview",authMode="login",activeSubject="All",lessonDetail=null,studyBankTopic=null,studyBankSubject=null,studyBankOffset=0,quiz=null,timer=null,lastResult=null,progressCache=null,lessonsCache=[],examsCache=null,examsLoad=null,ssbTimer=null,ssbRemaining=0,ssbPhase="idle",ppdtIndex=0,renderGeneration=0;
 const practiceDataCache=new Map(),practiceDataLoads=new Map(),practiceDataEpoch=new Map();
 const PRACTICE_CACHE_TTL=30000;
 const COMMON_TOPICS=["Vocabulary","Grammar","Sentence completion","Comprehension","Indian polity","Indian history","Indian geography","General science","Arithmetic","Ratio and proportion","Profit and loss","Time and work","Simple interest","Speed, time and distance"];
@@ -148,7 +148,8 @@ function renderStat(label,value,foot,symbol){
 function topicCard(lesson,showButton){
   const practice=performanceFor(lesson.topic,lesson.subject);
   const width=practice?practice.accuracy:0;
-  return '<article class="topic-card" data-topic-card="'+escapeHtml(lesson.topic)+'"><div class="topic-card-top"><span class="subject-label">'+escapeHtml(displaySubject(lesson.subject))+'</span><span class="signal">'+escapeHtml(topicPriority(lesson.topic,lesson.subject))+'</span></div><h3>'+escapeHtml(lesson.topic)+'</h3><p>'+escapeHtml(lesson.intro)+'</p><div class="topic-bottom"><span>'+escapeHtml(topicAccuracyLabel(lesson.topic,lesson.subject))+'</span><span>'+escapeHtml((lesson.questionCount||0)+" total · 40 per set")+'</span></div><div class="mini-progress"><i style="width:'+width+'%"></i></div><div style="display:flex;gap:6px;margin-top:11px"><button class="button button-white" data-action="open-lesson" data-topic="'+escapeHtml(lesson.topic)+'">Study</button><button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Practise</button></div></article>';
+  const bank=currentExam().id.startsWith("kerala-si-")?'<button class="button button-white" data-action="open-study-questions" data-topic="'+escapeHtml(lesson.topic)+'" data-subject="'+escapeHtml(lesson.subject)+'">Study questions</button>':"";
+  return '<article class="topic-card" data-topic-card="'+escapeHtml(lesson.topic)+'"> <div class="topic-card-top"><span class="subject-label">'+escapeHtml(displaySubject(lesson.subject))+'</span><span class="signal">'+escapeHtml(topicPriority(lesson.topic,lesson.subject))+'</span></div><h3>'+escapeHtml(lesson.topic)+'</h3><p>'+escapeHtml(lesson.intro)+'</p><div class="topic-bottom"><span>'+escapeHtml(topicAccuracyLabel(lesson.topic,lesson.subject))+'</span><span>'+escapeHtml((lesson.questionCount||0)+" distinct questions")+'</span></div><div class="mini-progress"><i style="width:'+width+'%"></i></div><div style="display:flex;gap:6px;margin-top:11px;flex-wrap:wrap"><button class="button button-white" data-action="open-lesson" data-topic="'+escapeHtml(lesson.topic)+'">Study notes</button>'+bank+'<button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Practise</button></div></article>';
 }
 function sectionTitle(title,detail,action){
   return '<div class="section-row"><h2>'+title+'</h2><span>'+detail+(action?'<button class="text-button" data-page="'+action.page+'">'+action.label+'</button>':"")+'</span></div>';
@@ -249,15 +250,26 @@ function runSsbTimer(phase){
 }
 async function renderStudy(token){
   const exam=currentExam();setCrumb("Study library");await loadCommon();if(!renderIsCurrent(token,"study"))return;
+  if(studyBankTopic){await renderStudyBank(token);return}
   const subjects=["All"].concat([...new Set(lessonsCache.map(function(lesson){return lesson.subject}))]);
   const shown=lessonsCache.filter(function(lesson){return activeSubject==="All"||lesson.subject===activeSubject});
   if(lessonDetail){renderLesson(lessonDetail);return}
-  view.innerHTML='<div class="page-head"><div><div class="eyebrow">Study library &middot; '+escapeHtml(exam.label)+'</div><h1>Understand the topic. Then practise it.</h1><p>Short notes, worked examples, and the available question count for each study area.</p></div><button class="button button-white" data-page="papers">External sources&nbsp; &rarr;</button></div>'+
+  view.innerHTML='<div class="page-head"><div><div class="eyebrow">Study library &middot; '+escapeHtml(exam.label)+'</div><h1>Understand the topic. Then practise it.</h1><p>Short notes, worked examples, and the distinct question count for each study area.</p></div><button class="button button-white" data-page="papers">External sources&nbsp; &rarr;</button></div>'+
   '<div class="warning-panel"><strong>Exam note:</strong> '+escapeHtml(exam.practiceNote)+'</div><div class="filters" style="margin-bottom:12px">'+subjects.map(function(subject){return '<button class="filter '+(activeSubject===subject?"active":"")+'" data-subject="'+escapeHtml(subject)+'">'+escapeHtml(subject==="All"?"All subjects":subject)+'</button>'}).join("")+'</div>'+
-  '<div class="lesson-grid">'+shown.map(function(lesson){return '<article class="lesson-card"><div class="topic-card-top"><span class="subject-label">'+escapeHtml(lesson.subject)+'</span><span class="signal">'+escapeHtml((lesson.questionCount||0)+" questions")+'</span></div><h3>'+escapeHtml(lesson.topic)+'</h3><p>'+escapeHtml(lesson.intro)+'</p><div class="lesson-meta">'+escapeHtml(topicAccuracyLabel(lesson.topic,lesson.subject))+' &middot; '+escapeHtml(topicPriority(lesson.topic,lesson.subject))+' &middot; 40 per practice set</div><button class="button button-black" data-action="open-lesson" data-topic="'+escapeHtml(lesson.topic)+'">Study topic&nbsp; &rarr;</button></article>'}).join("")+'</div>';
+  '<div class="lesson-grid">'+shown.map(function(lesson){const bank=currentExam().id.startsWith("kerala-si-")?'<button class="button button-white" data-action="open-study-questions" data-topic="'+escapeHtml(lesson.topic)+'" data-subject="'+escapeHtml(lesson.subject)+'">Study questions</button>':"";return '<article class="lesson-card"><div class="topic-card-top"><span class="subject-label">'+escapeHtml(lesson.subject)+'</span><span class="signal">'+escapeHtml((lesson.questionCount||0)+" distinct questions")+'</span></div><h3>'+escapeHtml(lesson.topic)+'</h3><p>'+escapeHtml(lesson.intro)+'</p><div class="lesson-meta">'+escapeHtml(topicAccuracyLabel(lesson.topic,lesson.subject))+' &middot; '+escapeHtml(topicPriority(lesson.topic,lesson.subject))+' &middot; 40 per practice set</div><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="button button-black" data-action="open-lesson" data-topic="'+escapeHtml(lesson.topic)+'">Study notes</button>'+bank+'</div></article>'}).join("")+'</div>';
+}
+async function renderStudyBank(token){
+  const exam=currentExam(),lesson=lessonsCache.find(function(item){return item.topic===studyBankTopic&&item.subject===studyBankSubject});
+  if(!lesson){studyBankTopic=null;studyBankSubject=null;return renderStudy(token)}
+  const params=new URLSearchParams({examId:exam.id,subject:lesson.subject,topic:lesson.topic,offset:String(studyBankOffset),limit:"20"});
+  const data=await api("/api/study-questions?"+params.toString());if(!renderIsCurrent(token,"study"))return;
+  const rows=data.questions||[],letters=["A","B","C","D"],start=data.total?data.offset+1:0,end=data.offset+rows.length;
+  const cards=rows.map(function(q,index){return '<article class="review-item"><div class="review-top"><span>'+escapeHtml(q.subject)+' &middot; '+escapeHtml(q.topic)+' &middot; '+escapeHtml(q.sourceName||"Fieldnote original")+'</span><span>Study question '+(data.offset+index+1)+'</span></div><h3 style="font-size:14px;line-height:1.5;margin:12px 0">'+escapeHtml(q.prompt)+'</h3><div class="study-options">'+q.options.map(function(option,optionIndex){return '<div class="study-option '+(optionIndex===q.answerIndex?"correct":"")+'"><strong>'+letters[optionIndex]+'.</strong> '+escapeHtml(option)+(optionIndex===q.answerIndex?'<span class="study-correct-tag">Answer</span>':"")+'</div>'}).join("")+'</div><div class="review-explanation" style="margin-top:10px"><strong>Why:</strong> '+escapeHtml(q.explanation)+'</div>'+(q.sourceUrl?'<a class="study-source" href="'+escapeHtml(q.sourceUrl)+'" target="_blank" rel="noopener noreferrer">Source: '+escapeHtml(q.sourceName||"official release")+' &rarr;</a>':"")+'</article>'}).join("");
+  view.innerHTML='<div class="page-head"><div><div class="eyebrow">Study first &middot; '+escapeHtml(exam.label)+'</div><h1>'+escapeHtml(lesson.topic)+' question bank</h1><p>Answers and explanations are visible here. This review does not use up questions from your mock practice.</p></div><button class="button button-white" data-action="back-study">Back to study library</button></div><div class="warning-panel"><strong>'+escapeHtml(String(data.total))+' distinct questions</strong> &middot; Showing '+start+' - '+end+' &middot; use topic practice when you are ready to test yourself.</div><div class="study-question-list">'+(cards||'<div class="empty-state">No study questions are available for this topic yet.</div>')+'</div><div class="study-pagination"><button class="button button-white" data-action="study-previous" '+(data.offset===0?"disabled":"")+'>Previous</button><span>'+start+' - '+end+' of '+data.total+'</span><button class="button button-white" data-action="study-next" '+(end>=data.total?"disabled":"")+'>Next</button><button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Practise this topic</button></div>';
 }
 function renderLesson(lesson){
-  view.innerHTML='<div class="lesson-view"><button class="back-button" data-action="back-study">&larr; Back to study library</button><div class="lesson-hero"><div class="eyebrow">'+escapeHtml(lesson.subject)+' &middot; '+escapeHtml(lesson.time)+'</div><h2>'+escapeHtml(lesson.topic)+'</h2><p>'+escapeHtml(lesson.intro)+'</p></div><article class="lesson-block"><h3>What to remember</h3><ul>'+lesson.points.map(function(point){return '<li>'+escapeHtml(point)+'</li>'}).join("")+'</ul></article><article class="lesson-block"><h3>Worked example</h3><p>Use the concept in a short exam-style situation.</p><div class="example-box">'+escapeHtml(lesson.example)+'</div></article><article class="lesson-block"><h3>Practise this topic</h3><p>Your result updates progress in the selected exam and suggested study order.</p><button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Start 40-question topic set&nbsp; &rarr;</button></article></div>';
+  const bank=currentExam().id.startsWith("kerala-si-")?'<button class="button button-white" data-action="open-study-questions" data-topic="'+escapeHtml(lesson.topic)+'" data-subject="'+escapeHtml(lesson.subject)+'">Read questions with answers</button>':"";
+  view.innerHTML='<div class="lesson-view"><button class="back-button" data-action="back-study">&larr; Back to study library</button><div class="lesson-hero"><div class="eyebrow">'+escapeHtml(lesson.subject)+' &middot; '+escapeHtml(lesson.time)+'</div><h2>'+escapeHtml(lesson.topic)+'</h2><p>'+escapeHtml(lesson.intro)+'</p></div><article class="lesson-block"><h3>What to remember</h3><ul>'+lesson.points.map(function(point){return '<li>'+escapeHtml(point)+'</li>'}).join("")+'</ul></article><article class="lesson-block"><h3>Worked example</h3><p>Use the concept in a short exam-style situation.</p><div class="example-box">'+escapeHtml(lesson.example)+'</div></article><article class="lesson-block"><h3>Study and practise</h3><p>Your result updates progress in the selected exam and suggested study order.</p><div style="display:flex;gap:7px;flex-wrap:wrap">'+bank+'<button class="button button-black" data-action="start-topic" data-topic="'+escapeHtml(lesson.topic)+'">Start 40-question topic set&nbsp; &rarr;</button></div></article></div>';
 }
 async function renderProgress(token){
   const exam=currentExam();setCrumb("My progress");await loadCommon();if(!renderIsCurrent(token,"progress"))return;
@@ -420,12 +432,12 @@ function navigate(next){
   if(quiz&&next!=="quiz"){stopTimer();quiz=null}
   if(next!=="ssb"&&ssbTimer){clearInterval(ssbTimer);ssbTimer=null;ssbPhase="idle"}
   if(next===page)return;
-  lessonDetail=null;page=next;trackPage(next);renderPage();
+  lessonDetail=null;if(next!=="study"){studyBankTopic=null;studyBankSubject=null;studyBankOffset=0}page=next;trackPage(next);renderPage();
 }
 document.addEventListener("click",async function(event){
   const nav=event.target.closest("[data-page]");
   if(nav){event.preventDefault();navigate(nav.dataset.page);return}
-  const subject=event.target.closest("[data-subject]");
+  const subject=event.target.closest("[data-subject]:not([data-action])");
   if(subject){activeSubject=subject.dataset.subject;await renderPage();return}
   const answer=event.target.closest("[data-answer]");
   if(answer&&quiz){quiz.answers[quiz.index]=Number(answer.dataset.answer);renderQuiz();return}
@@ -437,15 +449,18 @@ document.addEventListener("click",async function(event){
   switch(action.dataset.action){
     case"toggle-auth":authMode=authMode==="login"?"register":"login";showAuth();break;
     case"start-mixed":await startSession("mixed");break;
-    case"start-topic":await startSession("topic",topic);break;
+    case"start-topic":studyBankTopic=null;studyBankSubject=null;await startSession("topic",topic);break;
     case"start-common":await startSession("common",null,null,true);break;
     case"start-common-topic":await startSession("common",topic,null,true);break;
     case"start-daily":await startSession("daily",null,action.dataset.date);break;
     case"ssb-observe":runSsbTimer("observe");break;
     case"ssb-write":runSsbTimer("write");break;
     case"ssb-next-scene":if((document.getElementById("ppdtStory")?.value||"").trim()&&!confirm("Move to a new picture and clear this story?"))break;clearInterval(ssbTimer);ssbTimer=null;ssbPhase="idle";ssbRemaining=0;ppdtIndex=(ppdtIndex+1)%PPDT_SCENES.length;await renderSsb();break;
-    case"open-lesson":lessonDetail=lessonsCache.find(function(l){return l.topic===topic})||null;page="study";await renderPage();break;
-    case"back-study":lessonDetail=null;page="study";await renderPage();break;
+    case"open-study-questions":studyBankTopic=topic;studyBankSubject=action.dataset.subject;studyBankOffset=0;lessonDetail=null;page="study";await renderPage();break;
+    case"study-previous":studyBankOffset=Math.max(0,studyBankOffset-20);await renderPage();break;
+    case"study-next":studyBankOffset+=20;await renderPage();break;
+    case"open-lesson":studyBankTopic=null;studyBankSubject=null;lessonDetail=lessonsCache.find(function(l){return l.topic===topic})||null;page="study";await renderPage();break;
+    case"back-study":lessonDetail=null;studyBankTopic=null;studyBankSubject=null;studyBankOffset=0;page="study";await renderPage();break;
     case"previous":if(quiz&&quiz.index>0){quiz.index--;renderQuiz()}break;
     case"next":if(quiz&&quiz.index<quiz.questions.length-1){quiz.index++;renderQuiz()}else if(quiz&&confirm("Submit this session now?"))await submitQuiz(false);break;
     case"flag":if(quiz){quiz.flags[quiz.index]=!quiz.flags[quiz.index];renderQuiz()}break;
@@ -472,7 +487,7 @@ targetSelect.addEventListener("change",async function(){
 examSelect.addEventListener("change",async function(){
   const old=user.examId,examId=examSelect.value;
   const token=++renderGeneration,exam=(examsCache||[]).find(function(item){return item.id===examId});examSelect.disabled=true;showPageLoading("overview","Switching to "+(exam?exam.label:"your exam")+"…");
-  try{const result=await api("/api/me",{method:"PATCH",body:{examId:examId}});user=result.user;activeSubject="All";lessonDetail=null;progressCache=null;lessonsCache=[];page="overview";trackPage("overview");await renderPage();showToast("Exam workspace updated.")}
+  try{const result=await api("/api/me",{method:"PATCH",body:{examId:examId}});user=result.user;activeSubject="All";lessonDetail=null;studyBankTopic=null;studyBankSubject=null;studyBankOffset=0;progressCache=null;lessonsCache=[];page="overview";trackPage("overview");await renderPage();showToast("Exam workspace updated.")}
   catch(error){examSelect.value=old;showToast(error.message);if(token===renderGeneration)await renderPage()}
   finally{examSelect.disabled=page==="quiz"}
 });

@@ -360,6 +360,26 @@ async function api(request, env, url) {
     const counts = new Map(rows.map((row) => [row.subject + "|" + row.topic, row.n]));
     return reply(200, { lessons: visible.map((item) => ({ ...item, questionCount: counts.get(item.subject + "|" + item.topic) || 0 })) });
   }
+  if (path === "/api/study-questions" && method === "GET") {
+    if (!user) return fail(401, "Sign in to continue.");
+    const examId = activeExamId(url.searchParams.get("examId"),user);
+    if (!examId.startsWith("kerala-si-")) return fail(400,"Study-question review is available in the Kerala SI workspaces.");
+    const subject = url.searchParams.get("subject"), topic = url.searchParams.get("topic");
+    const offsetText = url.searchParams.get("offset") || "0", limitText = url.searchParams.get("limit") || "20";
+    if (!/^\d+$/.test(offsetText) || Number(offsetText) > 10000) return fail(400,"Question offset must be from 0 to 10,000.");
+    if (!/^\d+$/.test(limitText) || Number(limitText) < 1 || Number(limitText) > 50) return fail(400,"Question page size must be from 1 to 50.");
+    const catalog = lessonCatalog(examId);
+    if (subject && !catalog.some((lesson) => lesson.subject === subject)) return fail(400,"Invalid subject.");
+    if (topic && !catalog.some((lesson) => lesson.topic === topic && (!subject || lesson.subject === subject))) return fail(400,"Invalid topic.");
+    const clauses = ["active=1","exam_id=?","daily_date IS NULL"];
+    const binds = [examId];
+    if (subject) { clauses.push("subject=?"); binds.push(subject); }
+    if (topic) { clauses.push("topic=?"); binds.push(topic); }
+    const filter = clauses.join(" AND ");
+    const totalRow = await db.prepare("SELECT COUNT(*) AS n FROM questions WHERE " + filter).bind(...binds).first();
+    const rows = (await db.prepare("SELECT * FROM questions WHERE " + filter + " ORDER BY concept='Likely question' DESC,subject,topic,id LIMIT ? OFFSET ?").bind(...binds,Number(limitText),Number(offsetText)).all()).results || [];
+    return reply(200,{examId,topic,subject,offset:Number(offsetText),limit:Number(limitText),total:totalRow.n,questions:rows.map((row) => ({...publicQuestion(row),answerIndex:row.answer_index,answerText:JSON.parse(row.options_json)[row.answer_index],explanation:row.explanation}))});
+  }
   if (path === "/api/daily-gk" && method === "GET") {
     if (!user) return fail(401, "Sign in to continue.");
     const examId = activeExamId(url.searchParams.get("examId"),user);
@@ -442,7 +462,7 @@ async function api(request, env, url) {
     const exam = examById.get(examId);
     const ids = Array.isArray(body.questionIds) ? body.questionIds : [];
     if (ids.length < 1 || ids.length > 100 || new Set(ids).size !== ids.length || ids.some((id) => typeof id !== "string")) return fail(400, "Invalid question list.");
-    const rows = (await db.prepare("SELECT * FROM questions WHERE active=1 AND id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids).all()).results || [];
+    const rows = (await db.prepare("SELECT * FROM questions WHERE id IN (" + ids.map(() => "?").join(",") + ")").bind(...ids).all()).results || [];
     const byId = new Map(rows.map((row) => [row.id, row])), questions = ids.map((id) => byId.get(id));
     if (questions.some((q) => !q || q.exam_id !== examId) || (examId === "cds" && target === "OTA" && questions.some((q) => q.subject === "Mathematics"))) return fail(400, "The question set is unavailable for this exam target.");
     const answers = body.answers && typeof body.answers === "object" ? body.answers : {};
