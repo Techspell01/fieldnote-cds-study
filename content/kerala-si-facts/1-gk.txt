@@ -60,12 +60,12 @@ the Temple Entry Proclamation = Sree Chithira Thirunal
 establishing the first Legislative Council in Travancore in 1888 = Sree Moolam Thirunal
 the 1817 education rescript = Rani Gouri Parvathi Bayi
 the title 'Architect of modern Cochin' = Sakthan Thampuran
-abolition of slavery in Travancore in 1855 = Uthram Thirunal Marthanda Varma
+abolition of slavery in Travancore in 1855 = Uthram Thirunal Marthanda Varma || Some books give the year as 1853.
 # H|Europeans in Kerala|Which European or colonial figure is linked with {a}?|With which work or event is {b} linked?|{a} is linked with {b}.
 Hortus Malabaricus = Hendrik van Rheede
 the 1498 landing near Kappad = Vasco da Gama
 the Malabar Manual = William Logan
-the first Malayalam-English dictionary of 1872 = Hermann Gundert
+the Malayalam-English dictionary published in 1872 = Hermann Gundert || Benjamin Bailey had already published a Malayalam-English dictionary in 1846.
 the CMS Press at Kottayam = Benjamin Bailey
 surrender to Marthanda Varma at Colachel and later service as his general = Eustachius De Lannoy
 # H|Indian history: movements and years|In which year did the {a} take place?|Which event in Indian history took place in {b}?|The {a} took place in {b}.
@@ -270,7 +270,7 @@ the world = Mount Everest
 Africa = Mount Kilimanjaro
 Europe = Mount Elbrus
 South America = Aconcagua
-North America = Denali
+North America = Denali || The United States government has officially used the name Mount McKinley for Denali again since 2025.
 Antarctica = Vinson Massif
 the Andaman and Nicobar Islands = Saddle Peak
 # G|International boundary lines|Between which countries does the {a} run?|Which line marks the boundary between {b}?|The {a} runs between {b}.
@@ -375,7 +375,7 @@ Competition Act, 2002 = the law under which the CCI works
 Insolvency and Bankruptcy Code, 2016 = the law for time-bound resolution of insolvency
 RBI Act, 1934 = the law under which the central bank was set up
 # E|Welfare programmes|What is the main purpose of {a}?|Which programme has this purpose: {b}?|{a} is meant for {b}.
-MGNREGA, 2005 = a statutory guarantee of rural wage employment
+MGNREGA, 2005 = a statutory guarantee of rural wage employment || MGNREGA was repealed from 1 July 2026 and replaced by the VB-G RAM G Act, 2025, which guarantees 125 days of work a year instead of 100.
 PM-KISAN = income support to landholding farmer families
 PM Jan Dhan Yojana = access to basic bank accounts
 PM Ujjwala Yojana = LPG connections for poor households

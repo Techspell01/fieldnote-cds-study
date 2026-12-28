@@ -40,7 +40,7 @@ Of which State was Om Prakash Mathur the Governor before moving to Kerala in 202
 @govt|PIB · Appointment of Governors · 12 Oct 2026|https://www.pib.gov.in/PressReleasePage.aspx?PRID=2322578&reg=48&lang=2
 To which State was Rajendra Vishwanath Arlekar appointed Governor in October 2026?|Tamil Nadu|Sikkim|Karnataka|Andhra Pradesh|He was moved from Kerala to Tamil Nadu.
 @keralam|Ministry of Home Affairs · Kerala (Alteration of Name) Act, 2026 · 14 Aug 2026|https://mha.gov.in/files/acts_rules_documets/KeralaAlterationnameAct2026.pdf
-Under the Kerala (Alteration of Name) Act, 2026, by what name shall the State be known from the appointed day?|Keralam|Keraleeyam|Malayalanadu|Kairali|The Act provides that the State of Kerala shall be known as the State of Keralam from the notified appointed day.
+Under the Kerala (Alteration of Name) Act, 2026, by what name shall the State be known from the appointed day?|Keralam|Keraleeyam|Malayalanadu|Kairali|The Act provides that the State of Kerala shall be known as the State of Keralam from the notified appointed day, which was 25 August 2026.
 What is the date of the Kerala (Alteration of Name) Act, 2026?|14 August 2026|1 November 2026|24 February 2026|10 August 2026|It is Act No. 18 of 2026, dated 14 August 2026.
 Which Schedules of the Constitution are amended by the Kerala (Alteration of Name) Act, 2026?|First and Fourth Schedules|Fifth and Sixth Schedules|Seventh and Eighth Schedules|Ninth and Tenth Schedules|The First Schedule names the States and the Fourth Schedule allocates Rajya Sabha seats.
 @ezh|Government of Kerala · Ezhuthachan Puraskaram 2026|https://keralanews.gov.in/7318/1/methil-radhakrishnan-to-receive-the-2026-ezhuthachan-award.html
@@ -100,3 +100,8 @@ Who won the Nobel Prize in Physics 2026?|Francis Halzen|Geoffrey Hinton|John Cla
 For which technique was the 2026 Nobel Prize in Physiology or Medicine awarded?|Optogenetics|CRISPR gene editing|mRNA vaccines|Regulatory T cells|Karl Deisseroth, Peter Hegemann and Georg Nagel were honoured for optogenetics.
 Who shared the 2026 Nobel Prize in Chemistry?|Henri B. Kagan and Kenso Soai|David Baker and Demis Hassabis|Moungi Bawendi and Louis Brus|Susumu Kitagawa and Omar Yaghi|They were honoured for work on how molecular handedness can arise.
 Who shared the 2026 Prize in Economic Sciences in memory of Alfred Nobel?|Robert E. Hall and Michael Woodford|Joel Mokyr and Philippe Aghion|Daron Acemoglu and Simon Johnson|Paul Milgrom and Robert Wilson|They were honoured for microeconomic foundations of macroeconomic stabilisation.
+@idukki|Kerala Economics and Statistics Department · Idukki district|https://www.ecostat.kerala.gov.in/page/Idukki
+Since the 2023 change to its boundary, which is the largest district of Kerala by area?|Idukki|Palakkad|Malappuram|Thrissur|Idukki has 4,612 sq km after land in Kuttampuzha village was added to it. Palakkad, the largest before that, has 4,482 sq km.
+@vbgramg|PIB · VB-G RAM G Act, 2025 · May 2026|https://www.pib.gov.in/PressReleasePage.aspx?PRID=2259703
+Which Act replaced MGNREGA from 1 July 2026?|VB-G RAM G Act, 2025|Social Security Code, 2020|National Food Security Act, 2013|Unorganised Workers' Social Security Act, 2008|MGNREGA stands repealed from 1 July 2026, the day the new Act came into force in rural areas.
+How many days of wage employment a year does the VB-G RAM G Act, 2025 guarantee to a rural household?|125 days|100 days|150 days|90 days|The earlier law, MGNREGA, guaranteed 100 days.

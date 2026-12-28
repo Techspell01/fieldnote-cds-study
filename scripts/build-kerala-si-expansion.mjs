@@ -93,6 +93,7 @@ for (const q of base) {
     : replacedTopics.has(q.topic) ? "replaced by a better set"
     : /^Which constitutional provision or amendment is associated with|^Which provision is associated with “|^Which writ a /.test(q.prompt) ? "weak template"
     : /ratio (\d+):\1\b/.test(q.prompt) ? "trivial ratio"
+    : q.prompt === "Which district is the largest in Kerala by area?" ? "answer changed in 2023"
     : seen[q.examId].has(key(q.prompt)) ? "repeated prompt" : null;
   if (reason) retired[q.id] = reason; else seen[q.examId].add(key(q.prompt));
 }

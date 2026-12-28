@@ -8,7 +8,7 @@ const migrationDir = resolve(root, "cloudflare", "migrations");
 const files = ["content/kerala-si-prelims-questions.json", "content/kerala-si-mains-questions.json", "content/kerala-si-extra-questions.json"];
 // Migrations up to this number are live on D1 and must never change. Later ones are rebuilt on every run,
 // so raise this number after each deployment.
-const APPLIED_THROUGH = 279;
+const APPLIED_THROUGH = 282;
 const migrationNames = (await readdir(migrationDir)).filter((name) => /^\d+_(seed|update|retire)_kerala_si_questions\.sql$/.test(name));
 for (const name of migrationNames.filter((item) => parseInt(item, 10) > APPLIED_THROUGH)) await unlink(resolve(migrationDir, name));
 const appliedSql = (await Promise.all(migrationNames.filter((name) => parseInt(name, 10) <= APPLIED_THROUGH).map((name) => readFile(resolve(migrationDir, name), "utf8")))).join("\n");
@@ -57,6 +57,8 @@ for (const statement of statements) {
 }
 flush();
 const retiredIds = Object.keys(JSON.parse(await readFile(resolve(root, "content/kerala-si-retired.json"), "utf8"))).filter((id) => liveRows.get(id)?.active !== 0);
+// A reworded question gets a new id, so its live predecessor is no longer in the files: switch that off too.
+for (const [id, row] of liveRows) if (row.active && !questions.has(id)) retiredIds.push(id);
 const retire = [];
 for (let i = 0; i < retiredIds.length; i += 500) retire.push(`UPDATE questions SET active=0 WHERE id IN (${retiredIds.slice(i, i + 500).map(quote).join(",")});`);
 
