@@ -155,7 +155,8 @@ for (const file of (await readdir(factDir)).filter((name) => /^\d.*\.txt$/.test(
     } else if (line.trim()) {
       const at = line.indexOf(" = ");
       if (at < 0) throw new Error(`Fact line needs " = ": ${line}`);
-      tables.at(-1).rows.push([line.slice(0, at).trim(), line.slice(at + 3).trim()]);
+      const [fact, note = ""] = line.slice(at + 3).split(" || "); // "a = b || note": the note is added to the explanation only
+      tables.at(-1).rows.push([line.slice(0, at).trim(), fact.trim(), note.trim()]);
     }
   }
 }
@@ -173,8 +174,8 @@ for (const table of tables) {
   const { code, concept, rows } = table, as = rows.map((r) => r[0]), bs = rows.map((r) => r[1]);
   if (new Set(as.map(key)).size !== as.length) throw new Error(`${concept}: repeated left-hand fact`);
   if (new Set(bs.map(key)).size < 4) throw new Error(`${concept}: needs four different answers`);
-  for (const [a, b] of rows) {
-    const random = rng(concept + a + b), why = fill(table.explain, a, b);
+  for (const [a, b, note] of rows) {
+    const random = rng(concept + a + b), why = [fill(table.explain, a, b), note].filter(Boolean).join(" ");
     add(code, concept, fill(table.forward, a, b), b, distractors(b, bs, random), why);
     if (table.reverse !== "~" && bs.filter((item) => key(item) === key(b)).length === 1) add(code, concept, fill(table.reverse, a, b), a, distractors(a, as, random), why);
   }
@@ -190,7 +191,8 @@ for (const table of tables) {
     const shown = picked.map(([a, b], i) => [a, isRight[i] ? b : distractors(b, bs.filter((item) => !picked.some((r) => key(r[1]) === key(item))), random)[0]]);
     if (shown.some((pair) => !pair[1])) continue;
     const prompt = `Consider the following pairs (${concept}):\n1. ${shown[0].join(" – ")}\n2. ${shown[1].join(" – ")}\n3. ${shown[2].join(" – ")}\nWhich of the pairs given above is/are correctly matched?`;
-    const why = isRight.every(Boolean) ? "All three pairs are correct." : picked.map(([a, b], i) => isRight[i] ? null : `Pair ${i + 1} is wrong; the correct match is ${a} – ${b}.`).filter(Boolean).join(" ");
+    const verdict = isRight.every(Boolean) ? "All three pairs are correct." : picked.map(([a, b], i) => isRight[i] ? null : `Pair ${i + 1} is wrong; the correct match is ${a} – ${b}.`).filter(Boolean).join(" ");
+    const why = [verdict, ...picked.map(([, , note], i) => note && `On pair ${i + 1}: ${note}`)].filter(Boolean).join(" ");
     if (add(code, `${concept} · pairs`, prompt, right, shuffled(combos.filter((c) => c !== right), random).slice(0, 3), why)) made++;
   }
 }

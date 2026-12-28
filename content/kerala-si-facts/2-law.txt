@@ -84,7 +84,7 @@ misconduct in public by a drunken person = Section 355
 defamation = Section 356
 # N|BNS: maximum and minimum punishments|Under the BNS, which punishment is prescribed for {a}?|Under the BNS, which offence carries this punishment: {b}?|The BNS prescribes {b} for {a}.
 murder = death or imprisonment for life, and fine
-theft in the ordinary case = imprisonment up to three years, or fine, or both
+theft in the ordinary case = imprisonment up to three years, or fine, or both || A first-time offender who stole property worth less than ₹5,000 and returns it, or its value, gets community service instead.
 dowry death = imprisonment of not less than seven years, extending to life
 gang rape of an adult woman = rigorous imprisonment of not less than twenty years, extending to life
 affray = imprisonment up to one month, or fine up to one thousand rupees, or both
@@ -230,8 +230,8 @@ a preliminary inquiry under Section 173(3) = fourteen days
 total police custody under Section 187 = fifteen days in all
 completing investigation before default bail, for offences punishable with death, life or ten years or more = ninety days
 completing investigation before default bail, for other offences = sixty days
-the seriousness at which a forensic expert's visit becomes mandatory = offences punishable with seven years or more
-release on bond of a first-time undertrial = detention for one-third of the maximum sentence
+the seriousness at which a forensic expert's visit becomes mandatory = offences punishable with seven years or more || Each State notifies the date this duty starts, within a period of five years, so it may not yet apply everywhere.
+release on bond of a first-time undertrial = detention for one-third of the maximum sentence || After hearing the Public Prosecutor, the court may still order longer detention if it records its reasons in writing.
 # D|BSA: subjects and sections|Which section of the Bharatiya Sakshya Adhiniyam, 2023 deals with {a}?|{b} of the BSA, 2023 deals with what?|{b} of the BSA deals with {a}.
 facts forming part of the same transaction = Section 4
 motive, preparation and conduct = Section 6
